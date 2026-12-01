@@ -38,7 +38,8 @@ function normalize(g) {
   g.teams ||= []; g.players ||= []; g.matches ||= []; g.rounds ||= [];
   g.results ||= {}; g.stats ||= {};
   g.pts = { play: 1, goal: 4, gkGoal: 6, assist: 3, mvp: 3, cs: 4, og: -2, yc: -1, rc: -3, ...(g.pts || {}) };
-  g.arp = { start: 5000, perPoint: 200, floor: 3000, budget: 30000, ...(g.arp || {}) };
+  g.arp = { start: 5, floor: 4, budget: 47, step: 0.1, every: 2, ...(g.arp || {}) };
+  delete g.arp.perPoint;
   g.rules = { freeTransfers: 1, hitCost: 4, maxPerTeam: 2, qualify: 4, ...(g.rules || {}) };
   g.matches.forEach(m => { if (m.stage !== 'group' && m.stage !== 'ko') m.stage = m.label && !(m.home && m.away) ? 'ko' : 'group'; });
   g.pred = { exact: 3, result: 1, ...(g.pred || {}) };
@@ -83,12 +84,15 @@ function engine(G) {
       mp[mid][s.p] = v; total[s.p] += v;
     }
   }
+  // price = base price (set by admin) + step for every `every` points earned since the base was set
+  const base = id => { const p = P[id]; return p && p.price != null && p.price !== '' ? Number(p.price) : G.arp.start; };
   const price = id => {
     const p = P[id]; if (!p) return 0;
-    if (p.price != null && p.price !== '') return Number(p.price);
-    return Math.max(G.arp.floor, G.arp.start + G.arp.perPoint * (total[id] || 0));
+    const gained = (total[id] || 0) - (p.basePts || 0);
+    const steps = G.arp.every > 0 ? Math.trunc(gained / G.arp.every) : 0;
+    return Math.round(10 * Math.max(G.arp.floor, base(id) + steps * G.arp.step)) / 10;
   };
-  return { P, M, mp, total, price };
+  return { P, M, mp, total, price, base };
 }
 function roundState(G, now = Date.now()) {
   const rs = G.rounds;
@@ -98,6 +102,7 @@ function roundState(G, now = Date.now()) {
 }
 
 /* ---------------- Squads & users ---------------- */
+const r1 = n => Math.round(n * 10) / 10; // money is kept to one decimal (e.g. 9.5)
 const squadIds = e => [e.gk, ...e.out];
 const history = u => (u.squads && u.squads.length ? u.squads : [{ at: u.at, gk: u.gk, out: u.out, cap: u.cap }]);
 const latest = u => { const h = history(u); return h[h.length - 1]; };
@@ -132,8 +137,8 @@ function userScore(G, E, u, now = Date.now()) {
   return { total, per };
 }
 function bankOf(G, E, u) {
-  if (u.bank != null) return u.bank;
-  return Math.max(0, G.arp.budget - squadIds(latest(u)).reduce((s, i) => s + E.price(i), 0));
+  if (u.bank != null) return r1(u.bank);
+  return Math.max(0, r1(G.arp.budget - squadIds(latest(u)).reduce((s, i) => s + E.price(i), 0)));
 }
 async function allUsers() {
   const ids = await redis(['SMEMBERS', 'users']);
@@ -222,6 +227,6 @@ async function rateLimit(req, bucket, max = 10, secs = 900) {
 module.exports = {
   redis, parse, body, hasDb, SQUAD,
   getGame, saveGame, engine, roundState,
-  squadIds, history, latest, squadAt, validateSquad, userScore, bankOf, predPoints, predScore, started, openForPred, allUsers, getUser, putUser, cleanName, unameKey, nameError, findUserByLogin,
+  r1, squadIds, history, latest, squadAt, validateSquad, userScore, bankOf, predPoints, predScore, started, openForPred, allUsers, getUser, putUser, cleanName, unameKey, nameError, findUserByLogin,
   hashPw, checkPw, safeEq, makeToken, isAdmin, userCookie, clearUserCookie, sessionUserId, rateLimit,
 };

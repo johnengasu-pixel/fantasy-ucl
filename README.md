@@ -38,7 +38,7 @@ FPL-style fantasy game. Static pages in `public/` plus a few serverless function
 - Squad: 1 GK, 2 CB, 2 CM, 1 ST, max 2 per team, captain scores ×2.
 - Your squad at a gameweek's deadline scores for that gameweek's matches. Changes after a deadline count for the next one.
 - Transfers: unlimited before your first deadline, then N free per gameweek (default 1), −4 points for each extra. Captain changes are free.
-- Prices: start + points × per-point (minimum floor), or the admin's override. Managers sell and buy at the current price; the bank holds the leftover money.
+- Prices: each player has a base price set by the admin (tiers 5.0–11.0). Every 2 points earned after that adds 0.1, every 2 lost takes 0.1 off (minimum 4.0). Step, points-per-step and minimum are in Settings. Budget 47.0. Managers buy and sell at the current price; the bank holds the leftover money.
 - Clean sheet goes to the GK and CBs of a team that concedes 0.
 
 ## Match predictions

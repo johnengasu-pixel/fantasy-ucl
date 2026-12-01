@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
     const rows = users.map(u => {
       const { total, per } = L.userScore(G, E, u, now);
       const cur = L.latest(u);
-      const bank = L.bankOf(G, E, u), squadValue = L.squadIds(cur).reduce((s, i) => s + E.price(i), 0), value = squadValue + bank;
+      const bank = L.bankOf(G, E, u), squadValue = L.r1(L.squadIds(cur).reduce((s, i) => s + E.price(i), 0)), value = L.r1(squadValue + bank);
       // only reveal squads that are already locked (like FPL)
       const shown = lockT ? L.squadAt(u, lockT) : null;
       return {

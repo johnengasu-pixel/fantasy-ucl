@@ -19,14 +19,14 @@ module.exports = async (req, res) => {
     const err = L.validateSquad(G, E, b);
     if (err) return res.status(400).json({ error: err });
     const { gk, out, cap } = b;
-    const cost = [gk, ...out].reduce((s, i) => s + E.price(i), 0);
-    if (cost > G.arp.budget) return res.status(400).json({ error: 'Over budget.' });
+    const cost = L.r1([gk, ...out].reduce((s, i) => s + E.price(i), 0));
+    if (cost > G.arp.budget + 1e-9) return res.status(400).json({ error: 'Over budget.' });
 
     const id = crypto.randomBytes(5).toString('hex');
     const ok = await L.redis(['SET', L.unameKey(name), id, 'NX']);
     if (!ok) return res.status(409).json({ error: 'That username is taken. Choose another, or log in from "My team".' });
     const at = new Date().toISOString();
-    await L.putUser({ id, name, pw: L.hashPw(password), at, bank: G.arp.budget - cost, squads: [{ at, gk, out, cap, hits: 0 }] });
+    await L.putUser({ id, name, pw: L.hashPw(password), at, bank: L.r1(G.arp.budget - cost), squads: [{ at, gk, out, cap, hits: 0 }] });
     await L.redis(['SADD', 'users', id]);
     res.setHeader('Set-Cookie', L.userCookie(id));
     return res.status(200).json({ ok: true, id });

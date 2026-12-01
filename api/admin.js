@@ -9,6 +9,7 @@ const { publicGame } = require('./data');
 const COOKIE = 'HttpOnly; Secure; SameSite=Strict; Path=/';
 
 const str = (v, n = 60) => String(v ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n);
+const dec1 = (v, d = 0) => (Number.isFinite(+v) && v !== '' && v != null ? Math.round(+v * 10) / 10 : d);
 const int = (v, d = 0) => (Number.isFinite(+v) && v !== '' && v != null ? Math.round(+v) : d);
 const iso = v => { const t = Date.parse(v); return Number.isFinite(t) ? new Date(t).toISOString() : ''; };
 class Bad extends Error {}
@@ -37,12 +38,17 @@ const sections = {
     let max = Math.max(0, ...G.players.map(p => +String(p.id).replace(/\D/g, '') || 0));
     const players = v.map(p => {
       const o = { id: str(p.id, 20) || 'p' + String(++max).padStart(2, '0'), name: str(p.name), team: str(p.team, 20), pos: str(p.pos, 2) };
-      o.price = p.price === '' || p.price == null ? null : int(p.price, null);
+      o.price = p.price === '' || p.price == null ? null : dec1(p.price, null);
       need(o.name, 'Every player needs a name.');
       need(teamIds.has(o.team), `Unknown team for ${o.name}.`);
       need(['GK', 'CB', 'CM', 'ST'].includes(o.pos), `Bad position for ${o.name}.`);
       need(o.price == null || o.price > 0, `Bad price for ${o.name}.`);
       return o;
+    });
+    const E = L.engine(G), old = Object.fromEntries(G.players.map(p => [p.id, p]));
+    players.forEach(p => {   // a new or changed base price starts counting points from now
+      const o = old[p.id];
+      p.basePts = o && String(o.price ?? '') === String(p.price ?? '') ? (o.basePts || 0) : (E.total[p.id] || 0);
     });
     uniq(players, 'player');
     const keep = new Set(players.map(p => p.id));
@@ -92,7 +98,7 @@ const sections = {
     need(v && typeof v === 'object', 'Bad settings.');
     if (v.name != null) { G.name = str(v.name, 80); need(G.name, 'League name required.'); }
     for (const k of Object.keys(G.pts)) if (v.pts && k in v.pts) G.pts[k] = int(v.pts[k], G.pts[k]);
-    for (const k of Object.keys(G.arp)) if (v.arp && k in v.arp) G.arp[k] = int(v.arp[k], G.arp[k]);
+    for (const k of Object.keys(G.arp)) if (v.arp && k in v.arp) G.arp[k] = dec1(v.arp[k], G.arp[k]);
     for (const k of Object.keys(G.pred)) if (v.pred && k in v.pred) G.pred[k] = Math.max(0, int(v.pred[k], G.pred[k]));
     for (const k of Object.keys(G.rules)) if (v.rules && k in v.rules) G.rules[k] = Math.max(0, int(v.rules[k], G.rules[k]));
     need(G.arp.budget > 0 && G.arp.floor >= 0, 'Bad money settings.');
@@ -123,7 +129,7 @@ module.exports = async (req, res) => {
     if (action === 'game') {
       const G = await L.getGame(), E = L.engine(G);
       const out = publicGame(G, E);
-      out.players = G.players.map(p => ({ ...p, pts: E.total[p.id] || 0, auto: Math.max(G.arp.floor, G.arp.start + G.arp.perPoint * (E.total[p.id] || 0)), live: E.price(p.id) }));
+      out.players = G.players.map(p => ({ ...p, pts: E.total[p.id] || 0, since: (E.total[p.id] || 0) - (p.basePts || 0), live: E.price(p.id) }));
       out.db = L.hasDb;
       return res.json(out);
     }

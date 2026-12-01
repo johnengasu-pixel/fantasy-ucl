@@ -38,217 +38,248 @@
    "team": "barca",
    "pos": "GK",
    "id": "p01",
-   "price": null
+   "price": 8.0,
+   "basePts": -4
   },
   {
    "name": "Bishoy hossam",
    "team": "barca",
    "pos": "CB",
    "id": "p02",
-   "price": null
+   "price": 5.0,
+   "basePts": 1
   },
   {
    "name": "George raafat",
    "team": "barca",
    "pos": "CB",
    "id": "p03",
-   "price": null
+   "price": 8.0,
+   "basePts": 0
   },
   {
    "name": "بولا ألفى رزق",
    "team": "barca",
    "pos": "CB",
    "id": "p04",
-   "price": null
+   "price": 5.0,
+   "basePts": 1
   },
   {
    "name": "فيلوباتير هاني فوزي بخيت",
    "team": "barca",
    "pos": "CB",
    "id": "p05",
-   "price": null
+   "price": 6.5,
+   "basePts": 1
   },
   {
    "name": "Philopatter hany",
    "team": "barca",
    "pos": "CM",
    "id": "p06",
-   "price": null
+   "price": 8.0,
+   "basePts": 16
   },
   {
    "name": "David edwar zaki",
    "team": "barca",
    "pos": "ST",
    "id": "p07",
-   "price": null
+   "price": 9.5,
+   "basePts": 22
   },
   {
    "name": "John Mikh",
    "team": "barca",
    "pos": "ST",
    "id": "p08",
-   "price": null
+   "price": 9.5,
+   "basePts": 12
   },
   {
    "name": "Peter Emad Adly",
    "team": "barca",
    "pos": "CB",
    "id": "p09",
-   "price": null
+   "price": 6.5,
+   "basePts": 1
   },
   {
    "name": "Andrew Sameh Abdu",
    "team": "real",
    "pos": "GK",
    "id": "p10",
-   "price": null
+   "price": 6.5,
+   "basePts": 0
   },
   {
    "name": "Aziz Gamil",
    "team": "real",
    "pos": "CB",
    "id": "p11",
-   "price": null
+   "price": 5.0,
+   "basePts": 1
   },
   {
    "name": "Bishoy nagy",
    "team": "real",
    "pos": "CB",
    "id": "p12",
-   "price": null
+   "price": 5.0,
+   "basePts": 1
   },
   {
    "name": "Mina moner",
    "team": "real",
    "pos": "CB",
    "id": "p13",
-   "price": null
+   "price": 8.0,
+   "basePts": 5
   },
   {
    "name": "Youhana ramzy",
    "team": "real",
    "pos": "CB",
    "id": "p14",
-   "price": null
+   "price": 5.0,
+   "basePts": 0
   },
   {
    "name": "توني حسام صبحي فرج",
    "team": "real",
    "pos": "CB",
    "id": "p15",
-   "price": null
+   "price": 5.0,
+   "basePts": 5
   },
   {
    "name": "Mina samy",
    "team": "real",
    "pos": "CM",
    "id": "p16",
-   "price": null
+   "price": 6.5,
+   "basePts": 8
   },
   {
    "name": "كيرلس ميلاد مرزوق",
    "team": "real",
    "pos": "CM",
    "id": "p17",
-   "price": null
+   "price": 6.5,
+   "basePts": 1
   },
   {
    "name": "جون ادوارد",
    "team": "real",
    "pos": "ST",
    "id": "p18",
-   "price": null
+   "price": 9.5,
+   "basePts": 0
   },
   {
    "name": "ميلاد سامح حلمي",
    "team": "city",
    "pos": "GK",
    "id": "p19",
-   "price": null
+   "price": 5.0,
+   "basePts": 1
   },
   {
    "name": "George emad wadie",
    "team": "city",
    "pos": "CB",
    "id": "p20",
-   "price": null
+   "price": 5.0,
+   "basePts": 0
   },
   {
    "name": "Youssef gerges",
    "team": "city",
    "pos": "CB",
    "id": "p21",
-   "price": null
+   "price": 5.0,
+   "basePts": 0
   },
   {
    "name": "بولا ماجد وفقي",
    "team": "city",
    "pos": "CB",
    "id": "p22",
-   "price": null
+   "price": 6.5,
+   "basePts": 1
   },
   {
    "name": "ستيفن ثروت",
    "team": "city",
    "pos": "CB",
    "id": "p23",
-   "price": null
+   "price": 8.0,
+   "basePts": 1
   },
   {
    "name": "Fady Wael",
    "team": "city",
    "pos": "CM",
    "id": "p24",
-   "price": null
+   "price": 6.5,
+   "basePts": 9
   },
   {
    "name": "Kiro Rafaat",
    "team": "city",
    "pos": "CM",
    "id": "p25",
-   "price": null
+   "price": 11.0,
+   "basePts": 8
   },
   {
    "name": "Youssef magdy",
    "team": "city",
    "pos": "CM",
    "id": "p26",
-   "price": null
+   "price": 9.5,
+   "basePts": 5
   },
   {
    "name": "Andrew Ehab Lamiy",
    "team": "city",
    "pos": "ST",
    "id": "p27",
-   "price": null
+   "price": 9.5,
+   "basePts": 7
   },
   {
    "name": "bishoy Alber",
    "team": "psg",
    "pos": "CB",
    "id": "p28",
-   "price": null
+   "price": 6.5,
+   "basePts": 1
   },
   {
    "name": "Kirollos Sameh Hosny",
    "team": "psg",
    "pos": "CB",
    "id": "p29",
-   "price": null
+   "price": 5.0,
+   "basePts": 0
   },
   {
    "name": "Magdy Fakhry",
    "team": "psg",
    "pos": "CB",
    "id": "p30",
-   "price": null
+   "price": 8.0,
+   "basePts": 1
   },
   {
    "name": "Armia",
    "team": "psg",
    "pos": "CM",
    "id": "p31",
-   "price": null
+   "price": 6.5,
+   "basePts": 0
   },
   {
    "name": "Mathew Milad Tawfik",
@@ -257,168 +288,192 @@
    "id": "p32",
    "was": "CM",
    "posSince": "2026-11-28T23:36:00Z",
-   "price": null
+   "price": 6.5,
+   "basePts": 1
   },
   {
    "name": "Mina Ashraf Nagy",
    "team": "psg",
    "pos": "CM",
    "id": "p33",
-   "price": null
+   "price": 5.0,
+   "basePts": 0
   },
   {
    "name": "Toni yasser",
    "team": "psg",
    "pos": "CM",
    "id": "p34",
-   "price": null
+   "price": 11.0,
+   "basePts": 25
   },
   {
    "name": "مارك ايهاب",
    "team": "psg",
    "pos": "GK",
    "id": "p35",
-   "price": null
+   "price": 8.0,
+   "basePts": 0
   },
   {
    "name": "Rogeih",
    "team": "psg",
    "pos": "ST",
    "id": "p36",
-   "price": null
+   "price": 11.0,
+   "basePts": 26
   },
   {
    "name": "بيير جرجس نبيل",
    "team": "psg",
    "pos": "CB",
    "id": "p37",
-   "price": null
+   "price": 5.0,
+   "basePts": 0
   },
   {
    "name": "Joseph magdy",
    "team": "liverpool",
    "pos": "GK",
    "id": "p38",
-   "price": null
+   "price": 5.0,
+   "basePts": 1
   },
   {
    "name": "Bavly Anwar",
    "team": "liverpool",
    "pos": "CB",
    "id": "p56",
-   "price": null
+   "price": 9.5,
+   "basePts": 1
   },
   {
    "name": "Mina Melad Sedky",
    "team": "liverpool",
    "pos": "CB",
    "id": "p40",
-   "price": null
+   "price": 5.0,
+   "basePts": 1
   },
   {
    "name": "Mohab adel",
    "team": "liverpool",
    "pos": "CB",
    "id": "p41",
-   "price": null
+   "price": 5.0,
+   "basePts": 0
   },
   {
    "name": "يوسف فرج",
    "team": "liverpool",
    "pos": "CB",
    "id": "p42",
-   "price": null
+   "price": 5.0,
+   "basePts": 1
   },
   {
    "name": "Abanoub Ehab",
    "team": "liverpool",
    "pos": "CM",
    "id": "p43",
-   "price": null
+   "price": 6.5,
+   "basePts": 1
   },
   {
    "name": "Andrew Ibrahim",
    "team": "liverpool",
    "pos": "CM",
    "id": "p44",
-   "price": null
+   "price": 8.0,
+   "basePts": 0
   },
   {
-   "name": "Pavly",
+   "name": "Pavly yasser",
    "team": "liverpool",
    "pos": "ST",
    "id": "p45",
-   "price": null
+   "price": 11.0,
+   "basePts": 1
   },
   {
    "name": "Pola Eshak Rezeky",
    "team": "liverpool",
    "pos": "ST",
    "id": "p46",
-   "price": null
+   "price": 8.0,
+   "basePts": 1
   },
   {
    "name": "مارك ادوارد",
    "team": "bayern",
    "pos": "GK",
    "id": "p47",
-   "price": null
+   "price": 9.5,
+   "basePts": 5
   },
   {
    "name": "Abanoub Amir",
    "team": "bayern",
    "pos": "CB",
    "id": "p48",
-   "price": null
+   "price": 6.5,
+   "basePts": 5
   },
   {
    "name": "Kevin Saweres",
    "team": "bayern",
    "pos": "CB",
    "id": "p49",
-   "price": null
+   "price": 8.0,
+   "basePts": 5
   },
   {
    "name": "جورج ماجد سمير فكرة",
    "team": "bayern",
    "pos": "CB",
    "id": "p50",
-   "price": null
+   "price": 6.5,
+   "basePts": 5
   },
   {
    "name": "جورج ماركو",
    "team": "bayern",
    "pos": "CB",
    "id": "p51",
-   "price": null
+   "price": 6.5,
+   "basePts": 5
   },
   {
    "name": "John Hany",
    "team": "bayern",
    "pos": "CM",
    "id": "p52",
-   "price": null
+   "price": 8.0,
+   "basePts": 1
   },
   {
    "name": "Philopateer George",
    "team": "bayern",
    "pos": "CM",
    "id": "p53",
-   "price": null
+   "price": 6.5,
+   "basePts": 1
   },
   {
    "name": "Abanoub George",
    "team": "bayern",
    "pos": "ST",
    "id": "p54",
-   "price": null
+   "price": 9.5,
+   "basePts": 0
   },
   {
    "name": "Mafdy adel yousry",
    "team": "bayern",
    "pos": "ST",
    "id": "p55",
-   "price": null
+   "price": 9.5,
+   "basePts": 5
   }
  ],
  "matches": [
@@ -828,10 +883,11 @@
   "rc": -3
  },
  "arp": {
-  "start": 5000,
-  "perPoint": 200,
-  "floor": 3000,
-  "budget": 30000
+  "start": 5.0,
+  "floor": 4.0,
+  "budget": 47.0,
+  "step": 0.1,
+  "every": 2
  },
  "rules": {
   "freeTransfers": 1,

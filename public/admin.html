@@ -86,7 +86,7 @@ tr.played td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
 </section>
 
 <section class="box hide" data-p="players">
- <div class="bar"><div><h2>Players &amp; prices</h2><p class="sub" style="margin:0">Leave “Price override” empty to use the automatic price (moves with points). Type a number to fix the price.</p></div>
+ <div class="bar"><div><h2>Players &amp; prices</h2><p class="sub" style="margin:0">Live price = base price + the price step for every few points earned since the base was set (see Settings). Changing a base price restarts that player's count from now.</p></div>
  <input id="plQ" placeholder="Search…" style="width:180px"></div>
  <div class="w"><table id="pl"></table></div>
  <div class="bar" style="margin-top:12px;justify-content:flex-start"><button class="g" id="plAdd">+ Add player</button><button id="plS">Save players</button></div>
@@ -116,7 +116,7 @@ tr.played td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x.startsWith('on'))e[x]=v;else if(v===true)e.setAttribute(x,'');else if(v!==false&&v!=null)e.setAttribute(x,v)}k.flat().forEach(c=>c!=null&&e.append(c));return e};
 const api=(a,body)=>fetch('/api/admin?action='+a,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Error '+r.status);return j});
-const fmt=n=>Number(n).toLocaleString('en-US');
+const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
 const toLocal=iso=>{if(!iso)return'';const d=new Date(iso);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const fromLocal=v=>v?new Date(v).toISOString():'';
 const when=iso=>iso?new Date(iso).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
@@ -201,13 +201,14 @@ $('#tmS').onclick=()=>run($('#tmS'),$('#tmE'),()=>api('save',{section:'teams',va
 let PL=[];
 function drawPlayers(){PL=G.players.map(p=>({...p}));renderPlayers()}
 function renderPlayers(){const q=$('#plQ').value.trim().toLowerCase(),t=$('#pl');
- t.replaceChildren(el('tr',{},el('th',{},'Name'),el('th',{},'Team'),el('th',{},'Pos'),el('th',{class:'n'},'Points'),el('th',{class:'n'},'Auto price'),el('th',{},'Price override'),el('th',{class:'n'},'Live price'),el('th',{})));
+ t.replaceChildren(el('tr',{},el('th',{},'Name'),el('th',{},'Team'),el('th',{},'Pos'),el('th',{class:'n'},'Points'),el('th',{},'Base price'),el('th',{class:'n',title:'Points earned since the base price was set'},'Pts since'),el('th',{class:'n'},'Live price'),el('th',{})));
  PL.forEach((p,i)=>{if(q&&!p.name.toLowerCase().includes(q)&&!tname(p.team).toLowerCase().includes(q))return;
   const ts=tsel(p.team);ts.onchange=e=>p.team=e.target.value;
   const ps=el('select',{onchange:e=>p.pos=e.target.value},['GK','CB','CM','ST'].map(x=>el('option',{selected:x===p.pos},x)));
   t.append(el('tr',{},el('td',{},el('input',{value:p.name,style:'width:190px',oninput:e=>p.name=e.target.value})),el('td',{},ts),el('td',{},ps),
-   el('td',{class:'n'},p.pts??'–'),el('td',{class:'n mut'},p.auto!=null?fmt(p.auto):'–'),
-   el('td',{},el('input',{type:'number',min:1,step:100,value:p.price??'',placeholder:'auto',style:'width:100px',oninput:e=>p.price=e.target.value===''?null:+e.target.value})),
+   el('td',{class:'n'},p.pts??'–'),
+   el('td',{},el('input',{type:'number',min:1,step:0.5,value:p.price??'',placeholder:fmt(G.arp.start),style:'width:90px',oninput:e=>p.price=e.target.value===''?null:+e.target.value})),
+   el('td',{class:'n mut'},p.since??'–'),
    el('td',{class:'n'},el('b',{},p.live!=null?fmt(p.live):'–')),
    el('td',{},el('button',{class:'d s',onclick:()=>{if(confirm('Delete '+(p.name||'this player')+'?')){PL.splice(i,1);renderPlayers()}}},'Delete'))))})}
 $('#plQ').oninput=renderPlayers;
@@ -233,9 +234,9 @@ $('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""').replace(/^([=
 
 /* ---------- settings ---------- */
 const LBL={play:'Played',goal:'Goal (outfield)',gkGoal:'Goal (GK)',assist:'Assist',mvp:'MVP',cs:'Clean sheet (GK & CB)',og:'Own goal',yc:'Yellow card',rc:'Red card',
- start:'Starting price',perPoint:'Price change per point',floor:'Minimum price',budget:'Manager budget',exact:'Exact score',result:'Right winner or draw',freeTransfers:'Free transfers per gameweek',hitCost:'Points cost per extra transfer',maxPerTeam:'Max players from one team',qualify:'Teams that reach the semi-finals'};
+ start:'Default price (new players)',step:'Price rise per step',every:'Points per step',floor:'Minimum price',budget:'Manager budget',exact:'Exact score',result:'Right winner or draw',freeTransfers:'Free transfers per gameweek',hitCost:'Points cost per extra transfer',maxPerTeam:'Max players from one team',qualify:'Teams that reach the semi-finals'};
 function drawSettings(){$('#sName').value=G.name;
- [['sPts',G.pts],['sArp',G.arp],['sPred',G.pred],['sRules',G.rules]].forEach(([id,o])=>{$('#'+id).replaceChildren(...Object.entries(o).map(([k,v])=>el('label',{},LBL[k]||k,el('input',{type:'number',value:v,'data-k':k}))))})}
+ [['sPts',G.pts],['sArp',G.arp],['sPred',G.pred],['sRules',G.rules]].forEach(([id,o])=>{$('#'+id).replaceChildren(...Object.entries(o).map(([k,v])=>el('label',{},LBL[k]||k,el('input',{type:'number',step:'any',value:v,'data-k':k}))))})}
 const grab=id=>Object.fromEntries($$('#'+id+' input').map(i=>[i.dataset.k,i.value]));
 $('#sS').onclick=()=>run($('#sS'),$('#sE'),()=>api('save',{section:'settings',value:{name:$('#sName').value,pts:grab('sPts'),arp:grab('sArp'),pred:grab('sPred'),rules:grab('sRules')}}),'Settings saved');
 $('#reset').onclick=async()=>{const c=prompt('This replaces ALL game data with the original file. Type RESET to confirm.');if(c!=='RESET')return;try{await api('reset-game',{confirm:c});await reload('Game data reset')}catch(e){toast(e.message,true)}};

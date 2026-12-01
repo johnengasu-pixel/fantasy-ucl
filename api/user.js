@@ -15,7 +15,7 @@ function meView(G, E, u, now = Date.now()) {
   const pending = t.base ? L.squadIds(cur).filter(i => !L.squadIds(t.base).includes(i)).length : 0;
   return {
     id: u.id, name: u.name, total, per, bank,
-    value: L.squadIds(cur).reduce((s, i) => s + E.price(i), 0) + bank,
+    value: L.r1(L.squadIds(cur).reduce((s, i) => s + E.price(i), 0) + bank),
     squad: { gk: cur.gk, out: cur.out, cap: cur.cap, hits: cur.hits || 0 },
     base: t.base && { gk: t.base.gk, out: t.base.out, cap: t.base.cap },
     freeTransfers: t.free, hitCost: t.cost, pendingTransfers: pending,
@@ -56,8 +56,8 @@ module.exports = async (req, res) => {
       const cur = L.latest(u), curIds = L.squadIds(cur), newIds = L.squadIds(neu);
       // money: sell at current price, buy at current price
       const sold = curIds.filter(i => !newIds.includes(i)), bought = newIds.filter(i => !curIds.includes(i));
-      const bank = L.bankOf(G, E, u) + sold.reduce((s, i) => s + E.price(i), 0) - bought.reduce((s, i) => s + E.price(i), 0);
-      if (bank < 0) return res.status(400).json({ error: `Over budget by ${(-bank).toLocaleString('en-US')} ARP.` });
+      const bank = L.r1(L.bankOf(G, E, u) + sold.reduce((s, i) => s + E.price(i), 0) - bought.reduce((s, i) => s + E.price(i), 0));
+      if (bank < 0) return res.status(400).json({ error: `Over budget by ${(-bank).toFixed(1)}.` });
       // transfers vs the squad locked at the last deadline
       const t = transferInfo(G, E, u, now, next);
       let hits = 0;
