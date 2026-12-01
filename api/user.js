@@ -14,7 +14,7 @@ function meView(G, E, u, now = Date.now()) {
   const { total, per } = L.userScore(G, E, u, now);
   const pending = t.base ? L.squadIds(cur).filter(i => !L.squadIds(t.base).includes(i)).length : 0;
   return {
-    id: u.id, name: u.name, email: u.email, total, per, bank,
+    id: u.id, name: u.name, total, per, bank,
     value: L.squadIds(cur).reduce((s, i) => s + E.price(i), 0) + bank,
     squad: { gk: cur.gk, out: cur.out, cap: cur.cap, hits: cur.hits || 0 },
     base: t.base && { gk: t.base.gk, out: t.base.out, cap: t.base.cap },
@@ -31,11 +31,9 @@ module.exports = async (req, res) => {
     if (action === 'login' && req.method === 'POST') {
       if (!(await L.rateLimit(req, 'ulogin', 15))) return res.status(429).json({ error: 'Too many attempts. Try again in 15 minutes.' });
       const b = L.body(req);
-      const email = String(b.email || '').trim().toLowerCase();
-      const id = await L.redis(['GET', 'email:' + email]);
-      const u = id && await L.getUser(id);
+      const u = await L.findUserByLogin(b.username);
       if (u && !u.pw) return res.status(403).json({ error: 'No password set for this account yet. Ask the admin for a login code.' });
-      if (!u || !L.checkPw(b.password || '', u.pw)) { await new Promise(r => setTimeout(r, 500)); return res.status(401).json({ error: 'Wrong email or password.' }); }
+      if (!u || !L.checkPw(b.password || '', u.pw)) { await new Promise(r => setTimeout(r, 500)); return res.status(401).json({ error: 'Wrong username or password.' }); }
       res.setHeader('Set-Cookie', L.userCookie(u.id));
       return res.json({ ok: true });
     }

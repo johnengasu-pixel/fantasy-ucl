@@ -5,10 +5,10 @@ FPL-style fantasy game. Static pages in `public/` plus a few serverless function
 ## What's inside
 | Path | What it does |
 |---|---|
-| `public/index.html` | Public site: Join, My team (transfers), Predictions, Leaderboard (Fantasy + Predictions), Fixtures, Players, Rules |
+| `public/index.html` | Public site: My team, Join, Predictions, Leaderboard (Fantasy / Predictions / Team value), Fixtures, Standings, Knockout, Players, Rules |
 | `public/admin.html` | Admin panel at `/admin` |
 | `api/data.js` | Game data with live points and prices |
-| `api/register.js` | New manager sign-up (with password) |
+| `api/register.js` | New manager sign-up (username + password) |
 | `api/user.js` | Manager login / logout / save squad / change password |
 | `api/leaderboard.js` | Ranking table |
 | `api/admin.js` | Everything the admin panel does |
@@ -29,9 +29,9 @@ FPL-style fantasy game. Static pages in `public/` plus a few serverless function
 ## Admin panel (`/admin`)
 - **Results**: enter the score, tick who played, add goals, assists, own goals, cards and MVP. Points, prices and the leaderboard update immediately.
 - **Deadlines**: gameweeks, their deadline, and which matches belong to each. "Auto deadline" sets each one N minutes before its first kick-off.
-- **Fixtures & teams**: add or edit matches (set knockout teams once known), add teams and colours.
+- **Fixtures & teams**: add or edit matches, mark each as Group or Knockout (only group matches count in the standings), set knockout teams once known, add teams and colours.
 - **Players & prices**: edit names, teams and positions, add players, and set a fixed price override (leave it empty for the automatic price).
-- **Managers**: see everyone with their points, export CSV, delete, and **Login code** (a new password for a manager who forgot theirs, or who registered before passwords existed).
+- **Managers**: see everyone with their points, export CSV, delete, and **Login code** (a new password for a manager who forgot theirs).
 - **Settings**: points per action, budget, price formula, free transfers, hit cost, max players per team.
 
 ## Game rules (FPL-style)
@@ -47,4 +47,4 @@ FPL-style fantasy game. Static pages in `public/` plus a few serverless function
 - Separate Predictions leaderboard (Leaderboard tab → Predictions). Everyone's picks for a match are shown once it kicks off.
 
 ## Data in Redis
-`game` (all game data as one JSON) · `user:<id>` · `users` (set of ids) · `email:<email>` / `phone:<phone>` (uniqueness).
+`game` (all game data as one JSON) · `user:<id>` · `users` (set of ids) · `uname:<lowercase username>` (unique usernames).

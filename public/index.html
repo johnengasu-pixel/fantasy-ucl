@@ -146,6 +146,17 @@ dialog.pd{border:1px solid var(--line);border-radius:14px;padding:0;background:v
 dialog.pd::backdrop{background:rgba(5,10,25,.55)}
 .pd-in{padding:16px}.pd-h{display:flex;gap:12px;align-items:center}.pd-h svg{width:48px;height:44px;flex:none}.pd-h b{font-size:17px}
 .pd-b{display:grid;gap:8px}
+.st td,.st th{padding:9px 8px}.st tr.cut td{border-bottom:2px dashed var(--bad)}.st .st-r{font-family:var(--f-display);font-size:18px;font-weight:700}
+.st td.t,.ptab td.t{font-family:var(--f-display);font-size:20px;font-weight:700}
+.form{display:inline-flex;gap:3px}.form i{font-style:normal;font-size:10px;font-weight:800;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.form .fW{background:var(--ok-soft);color:var(--ok)}.form .fD{background:var(--sunk);color:var(--muted)}.form .fL{background:var(--bad-soft);color:var(--bad)}
+.ptab td,.ptab th{padding:8px 6px;white-space:nowrap}.ptab td:nth-child(2){white-space:normal;min-width:140px}
+.ko{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.ko-c{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:var(--surface)}
+.ko-c.fin{background:var(--gold-soft);border-color:var(--gold)}
+.ko-h{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px}
+.ko-l{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:15px}
+.ko-l.win b{color:var(--ok)}.ko-s{font-family:var(--f-display);font-size:20px;font-weight:700}
 .pin{width:52px;text-align:center;font-family:var(--f-display);font-size:18px;padding:6px}
 .pos{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;background:var(--sunk);color:var(--muted);margin-left:4px}
 </style></head><body>
@@ -166,6 +177,8 @@ dialog.pd::backdrop{background:rgba(5,10,25,.55)}
   <button class="tab" role="tab" data-tab="predict">Predictions</button>
   <button class="tab" role="tab" data-tab="table">Leaderboard</button>
   <button class="tab" role="tab" data-tab="fixtures">Fixtures</button>
+  <button class="tab" role="tab" data-tab="standings">Standings</button>
+  <button class="tab" role="tab" data-tab="knockout">Knockout</button>
   <button class="tab" role="tab" data-tab="players">Players</button>
   <button class="tab" role="tab" data-tab="scoring">Rules</button>
 </div></nav>
@@ -173,12 +186,10 @@ dialog.pd::backdrop{background:rgba(5,10,25,.55)}
 
 <div class="panel" data-panel="join" hidden>
 <section class="card" id="reg"><h2>1 · Join the league</h2>
-<p class="sub">Enter your details, then build your squad. Already registered? Log in from <a href="#team">My team</a>.</p>
+<p class="sub">Choose a username and password, then build your squad. Already registered? Log in from <a href="#team">My team</a>.</p>
 <div class="grid">
-<label for="n">Full name<input id="n" autocomplete="name"></label>
-<label for="e">Email<input id="e" type="email" autocomplete="email" placeholder="you@example.com"></label>
-<label for="ph">Phone<input id="ph" type="tel" autocomplete="tel" placeholder="+20 100 000 0000"></label>
-<label for="pw">Password (to log in later)<input id="pw" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label>
+<label for="n">Username (shown on the leaderboards)<input id="n" autocomplete="username" maxlength="30" placeholder="e.g. Mina Adel"></label>
+<label for="pw">Password<input id="pw" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label>
 </div>
 <div class="msg bad" id="m1"></div>
 <button class="btn" id="next">Continue to squad →</button></section>
@@ -188,8 +199,8 @@ dialog.pd::backdrop{background:rgba(5,10,25,.55)}
 </div>
 
 <div class="panel" data-panel="team" hidden>
-<section class="card hide" id="login"><h2>Log in</h2><p class="sub">Use the email and password you registered with. Registered before passwords existed? Ask the admin for a login code.</p>
-<div class="grid"><label for="le">Email<input id="le" type="email" autocomplete="email"></label><label for="lp">Password<input id="lp" type="password" autocomplete="current-password"></label></div>
+<section class="card hide" id="login"><h2>Log in</h2><p class="sub">Use your username and password. Forgot your password? Ask the admin for a login code.</p>
+<div class="grid"><label for="le">Username<input id="le" autocomplete="username"></label><label for="lp">Password<input id="lp" type="password" autocomplete="current-password"></label></div>
 <div class="msg bad" id="lm"></div><div class="row2"><button class="btn" id="lgo">Log in</button><a href="#join">New here? Join the league</a></div></section>
 <div id="mine" class="panel hide">
 <section class="card"><div class="bar"><h2 id="myName"></h2><button class="btn g" id="lout">Log out</button></div>
@@ -205,8 +216,9 @@ dialog.pd::backdrop{background:rgba(5,10,25,.55)}
 </div>
 
 <div class="panel" data-panel="table" hidden>
-<div class="filters" id="lbT" style="margin:0"><button class="chip on" data-b="fantasy">Fantasy</button><button class="chip" data-b="pred">Predictions</button></div>
+<div class="filters" id="lbT" style="margin:0"><button class="chip on" data-b="fantasy">Fantasy</button><button class="chip" data-b="pred">Predictions</button><button class="chip" data-b="value">Team value</button></div>
 <section class="card" id="lbF"><h2>Fantasy leaderboard</h2><p class="sub">Tap a manager to see their squad for the latest locked gameweek.</p><div class="tablewrap"><table class="lb" id="lb"></table></div></section>
+<section class="card hide" id="lbV"><h2>Team value</h2><p class="sub" id="lbVs"></p><div class="tablewrap"><table class="lb" id="lbv"></table></div></section>
 <section class="card hide" id="lbP"><h2>Predictions leaderboard</h2><p class="sub" id="lbPs"></p><div class="tablewrap"><table class="lb" id="lbp"></table></div></section>
 </div>
 
@@ -226,8 +238,20 @@ dialog.pd::backdrop{background:rgba(5,10,25,.55)}
 <section class="card"><h2>Fixtures &amp; results</h2><div class="tablewrap"><table id="fx"></table></div></section>
 </div>
 
+<div class="panel" data-panel="standings" hidden>
+<section class="card"><h2>Group standings</h2><p class="sub" id="stS"></p><div class="tablewrap"><table class="st" id="st"></table></div></section>
+</div>
+
+<div class="panel" data-panel="knockout" hidden>
+<section class="card"><h2>Knockout rounds</h2><p class="sub">Semi-finals: 1st v 4th and 2nd v 3rd. Losers play for 3rd place. A draw is settled on penalties.</p><div class="ko" id="ko"></div></section>
+</div>
+
 <div class="panel" data-panel="players" hidden>
-<section class="card"><h2>Players</h2><div class="filters" id="pf"></div><div class="tablewrap"><table id="pt"></table></div></section>
+<section class="card"><h2>All players</h2><p class="sub" id="ptS"></p>
+<div class="filters" id="pf"></div>
+<div class="row2" style="margin-bottom:10px"><label style="max-width:200px">Sort by<select id="psort" style="font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 8px"><option value="pts">Points</option><option value="price">Price</option><option value="g">Goals</option><option value="a">Assists</option><option value="sel">Selected by</option><option value="name">Name</option></select></label>
+<label style="max-width:220px">Search<input id="pq" type="search" placeholder="Player name"></label></div>
+<div class="tablewrap"><table class="ptab" id="pt"></table></div></section>
 </div>
 
 <div class="panel" data-panel="scoring" hidden>
@@ -342,17 +366,16 @@ function makePicker(root,o){ // o: {initial, available:()=>ARP, base, free, hitC
  return{get sel(){return sel},valid,dirty,hits,reset(){sel=JSON.parse(JSON.stringify(init));msg('');render()}}}
 
 /* ---------- join ---------- */
-$('#next').onclick=()=>{const n=$('#n').value.trim(),e=$('#e').value.trim(),p=$('#ph').value.replace(/[^\d+]/g,'');
+$('#next').onclick=()=>{const n=$('#n').value.replace(/\s+/g,' ').trim();
  if(!D.next)return say('m1','The season is over — registration is closed.');
- if(n.length<2)return say('m1','Enter your name.');
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))return say('m1','Enter a valid email.');
- if(!/^\+?\d{8,15}$/.test(p))return say('m1','Enter a valid phone (8–15 digits).');
+ if(n.length<3||n.length>30)return say('m1','Username must be 3–30 characters.');
+ if(!/^[\p{L}\p{N} ._-]+$/u.test(n))return say('m1','Username can use letters, numbers, spaces, dots, dashes and underscores.');
  if($('#pw').value.length<6)return say('m1','Choose a password of at least 6 characters.');
  say('m1','');$('#sq').classList.remove('hide');
  if(!joinPicker)joinPicker=makePicker($('#joinPick'),{available:()=>D.arp.budget,onChange:()=>{$('#go').disabled=!joinPicker?.valid()}});
  $('#go').disabled=!joinPicker.valid();$('#sq').scrollIntoView({behavior:'smooth'})};
 $('#go').onclick=async()=>{$('#go').disabled=true;say('m2','Saving…',true);
- try{const s=joinPicker.sel;await api('/api/register',{name:$('#n').value,email:$('#e').value,phone:$('#ph').value,password:$('#pw').value,gk:s.gk,out:s.out,cap:s.cap});
+ try{const s=joinPicker.sel;await api('/api/register',{username:$('#n').value,password:$('#pw').value,gk:s.gk,out:s.out,cap:s.cap});
   say('m2','');$('#sq').classList.add('hide');D.managers++;$('#hU').textContent=D.managers;
   await loadMe();location.hash='team'}
  catch(e){say('m2',e.message);$('#go').disabled=!joinPicker.valid()}};
@@ -372,7 +395,7 @@ function drawMe(){$('#login').classList.toggle('hide',!!ME);$('#mine').classList
  const h=$('#hist');h.replaceChildren(el('tr',{},el('th',{},'Gameweek'),el('th',{},'Deadline'),el('th',{class:'n'},'Points')));
  D.rounds.forEach(r=>h.append(el('tr',{},el('td',{},r.name),el('td',{class:'scorers'},when(r.deadline)),el('td',{class:'n'},el('b',{},ME.per[r.id]??'–')))));
  h.append(el('tr',{},el('td',{},el('b',{},'Total')),el('td',{}),el('td',{class:'n'},el('b',{},ME.total))))}
-$('#lgo').onclick=async()=>{say('lm','');$('#lgo').disabled=true;try{await api('/api/user?action=login',{email:$('#le').value,password:$('#lp').value});await loadMe();LB=null}catch(e){say('lm',e.message)}finally{$('#lgo').disabled=false}};
+$('#lgo').onclick=async()=>{say('lm','');$('#lgo').disabled=true;try{await api('/api/user?action=login',{username:$('#le').value,password:$('#lp').value});await loadMe();LB=null}catch(e){say('lm',e.message)}finally{$('#lgo').disabled=false}};
 $('#lp').onkeydown=e=>{if(e.key==='Enter')$('#lgo').click()};
 $('#lout').onclick=async()=>{await api('/api/user?action=logout',{});ME=null;drawMe();LB=null};
 $('#undo').onclick=()=>minePicker.reset();
@@ -391,10 +414,19 @@ async function leaderboard(){const t=$('#lb');if(!LB){t.replaceChildren(el('tr',
   let open=null;tr.onclick=()=>{if(open){open.remove();open=null;return}
    const txt=r.squad?[r.squad.gk,...r.squad.out].map(i=>(P[i]?.name||i)+(i===r.squad.cap?' (C)':'')).join(' · '):'Squad is hidden until the first deadline.';
    open=el('tr',{},el('td',{}),el('td',{colspan:4,class:'sq'},txt));tr.after(open)};t.append(tr)});
- predBoard()}
+ predBoard();valueBoard()}
 
 let lbTab='fantasy';
-$$('#lbT .chip').forEach(b=>b.onclick=()=>{lbTab=b.dataset.b;$$('#lbT .chip').forEach(c=>c.classList.toggle('on',c===b));$('#lbF').classList.toggle('hide',lbTab!=='fantasy');$('#lbP').classList.toggle('hide',lbTab!=='pred')});
+$$('#lbT .chip').forEach(b=>b.onclick=()=>{lbTab=b.dataset.b;$$('#lbT .chip').forEach(c=>c.classList.toggle('on',c===b));$('#lbF').classList.toggle('hide',lbTab!=='fantasy');$('#lbP').classList.toggle('hide',lbTab!=='pred');$('#lbV').classList.toggle('hide',lbTab!=='value')});
+function squadTxt(r){return r.squad?[r.squad.gk,...r.squad.out].map(i=>(P[i]?.name||i)+(i===r.squad.cap?' (C)':'')).join(' · '):'Squad is hidden until the first deadline.'}
+function valueBoard(){const t=$('#lbv'),B=LB.budget;$('#lbVs').textContent=`Everyone starts with ${fmt(B)} ARP. Value = your players' current prices + money in the bank, so it grows when players you own score and rise in price. Tap a manager to see their squad.`;
+ t.replaceChildren(el('tr',{},el('th',{},'#'),el('th',{},'Manager'),el('th',{class:'n'},'Squad'),el('th',{class:'n'},'Bank'),el('th',{class:'n'},'Gain'),el('th',{class:'n'},'Value')));
+ const rows=[...LB.rows].sort((a,b)=>b.value-a.value||b.total-a.total||a.name.localeCompare(b.name));let rk=0,pv=null;
+ if(!rows.length)t.append(el('tr',{},el('td',{colspan:6},'No managers yet.')));
+ rows.forEach((r,i)=>{if(r.value!==pv){rk=i+1;pv=r.value}const g=r.value-B;
+  const tr=el('tr',{class:'row'+(ME&&ME.id===r.id?' me':'')},el('td',{class:'r'},rk),el('td',{},r.name),el('td',{class:'n scorers'},fmt(r.squadValue)),el('td',{class:'n scorers'},fmt(r.bank)),
+   el('td',{class:'n',style:`color:${g>0?'var(--ok)':g<0?'var(--bad)':'var(--muted)'};font-weight:600`},(g>0?'▲ +':g<0?'▼ ':'')+fmt(g)),el('td',{class:'t'},fmt(r.value)));
+  let o=null;tr.onclick=()=>{if(o){o.remove();o=null;return}o=el('tr',{},el('td',{}),el('td',{colspan:5,class:'sq'},squadTxt(r)));tr.after(o)};t.append(tr)})}
 function predBoard(){const t=$('#lbp');$('#lbPs').textContent=predRule();
  t.replaceChildren(el('tr',{},el('th',{},'#'),el('th',{},'Name'),el('th',{class:'n'},'Exact'),el('th',{class:'n'},'Winner'),el('th',{class:'n'},'Points')));
  if(!LB.preds.length)t.append(el('tr',{},el('td',{colspan:5},'No predictions yet.')));
@@ -448,11 +480,66 @@ function fixtures(){const t=$('#fx');t.replaceChildren();
    const sc=(D.stats[m.id]||[]).filter(s=>s.g).map(s=>(P[s.p]?.name||'?')+(s.g>1?' ×'+s.g:''));
    t.append(el('tr',{},el('td',{class:'scorers',style:'white-space:nowrap'},when(m.kickoff)),el('td',{},mname(m),sc.length?el('div',{class:'scorers'},'⚽ '+sc.join(', ')):null),
     el('td',{class:'sc'},r?`${r.hs} – ${r.as}`+(r.hp!=null?` (${r.hp}–${r.ap})`:''):'—')))})})}
-let pf='all';
-function players(){const f=$('#pf');f.replaceChildren();[['all','All'],...ORDER.map(k=>[k,k]),...D.teams.map(t=>[t.id,t.name])].forEach(([k,l])=>f.append(el('button',{class:'chip'+(k===pf?' on':''),onclick:()=>{pf=k;players()}},l)));
- const t=$('#pt');t.replaceChildren(el('tr',{},el('th',{},'Player'),el('th',{},'Team'),el('th',{class:'n'},'Points'),el('th',{class:'n'},'Price')));
- D.players.filter(p=>pf==='all'||p.pos===pf||p.team===pf).sort((a,b)=>b.pts-a.pts||b.price-a.price).forEach(p=>
-  t.append(el('tr',{},el('td',{},p.name,el('span',{class:'pos'},p.pos)),el('td',{},el('span',{style:`color:${T[p.team].c};font-weight:700`},'● '),T[p.team].name),el('td',{class:'n'},el('b',{},p.pts)),el('td',{class:'n'},fmt(p.price)))))}
+/* players: season stats */
+let pf='all',SP=null;
+function seasonStats(){const o={};D.players.forEach(p=>o[p.id]={mp:0,g:0,a:0,yc:0,rc:0,og:0,mvp:0,cs:0});
+ const M=Object.fromEntries(D.matches.map(m=>[m.id,m]));
+ for(const[mid,list]of Object.entries(D.stats)){const m=M[mid],r=D.results[mid];
+  (list||[]).forEach(s=>{const x=o[s.p],p=P[s.p];if(!x)return;x.mp++;['g','a','yc','rc','og'].forEach(k=>x[k]+=s[k]||0);if(s.mvp)x.mvp++;
+   const team=s.t||p.team;if(r&&m&&(p.pos==='GK'||p.pos==='CB')&&(team===m.home||team===m.away)&&Number(team===m.home?r.as:r.hs)===0)x.cs++})}
+ return o}
+function players(){SP=SP||seasonStats();
+ $('#ptS').textContent=`Every player starts at ${fmt(D.arp.start)} ARP and gains ${fmt(D.arp.perPoint)} ARP per point (minimum ${fmt(D.arp.floor)}). “Selected” = share of managers who have him in their squad.`;
+ const f=$('#pf');f.replaceChildren();[['all','All'],...ORDER.map(k=>[k,k]),...D.teams.map(t=>[t.id,t.name])].forEach(([k,l])=>f.append(el('button',{class:'chip'+(k===pf?' on':''),onclick:()=>{pf=k;players()}},l)));
+ const srt=$('#psort').value,q=$('#pq').value.trim().toLowerCase();
+ const val=p=>srt==='g'||srt==='a'?SP[p.id][srt]:p[srt];
+ const t=$('#pt');const H=(x,c,ti)=>el('th',{class:c||'n',title:ti||''},x);
+ t.replaceChildren(el('tr',{},H('#','n'),H('Player',' '),H('Team',' '),H('MP','n','Matches played'),H('G','n','Goals'),H('A','n','Assists'),H('🟨','n','Yellow cards'),H('🟥','n','Red cards'),H('OG','n','Own goals'),H('MVP','n','Man of the match'),H('CS','n','Clean sheets'),H('Sel.','n','Selected by'),H('Pts','n','Points'),H('Price','n','Price (ARP)')));
+ const ps=D.players.filter(p=>(pf==='all'||p.pos===pf||p.team===pf)&&(!q||p.name.toLowerCase().includes(q)))
+  .sort(srt==='name'?(a,b)=>a.name.localeCompare(b.name):(a,b)=>val(b)-val(a)||b.pts-a.pts||b.price-a.price);
+ const dash=v=>v?v:'–';
+ ps.forEach((p,i)=>{const s=SP[p.id],ch=p.price-D.arp.start;
+  t.append(el('tr',{},el('td',{class:'n scorers'},i+1),el('td',{},el('b',{},p.name),el('span',{class:'pos'},p.pos)),el('td',{style:'white-space:nowrap'},el('span',{style:`color:${T[p.team].c};font-weight:700`},'● '),T[p.team].name),
+   el('td',{class:'n'},s.mp),el('td',{class:'n'},dash(s.g)),el('td',{class:'n'},dash(s.a)),el('td',{class:'n'},dash(s.yc)),el('td',{class:'n'},dash(s.rc)),el('td',{class:'n'},dash(s.og)),el('td',{class:'n'},dash(s.mvp)),el('td',{class:'n'},dash(s.cs)),
+   el('td',{class:'n scorers'},(p.sel||0)+'%'),el('td',{class:'n t'},p.pts),
+   el('td',{class:'n',style:'white-space:nowrap'},fmt(p.price),ch?el('div',{style:`font-size:11px;font-weight:600;color:${ch>0?'var(--ok)':'var(--bad)'}`},(ch>0?'▲ +':'▼ ')+fmt(ch)):null)))});
+ if(!ps.length)t.append(el('tr',{},el('td',{colspan:14},'No players match.')))}
+$('#psort').onchange=players;$('#pq').oninput=players;
+
+/* standings */
+function standings(){const Q=D.rules.qualify||4,row={};D.teams.forEach(t=>row[t.id]={id:t.id,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]});
+ D.matches.filter(m=>m.stage!=='ko'&&m.home&&m.away&&D.results[m.id]).sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff)).forEach(m=>{const r=D.results[m.id],h=row[m.home],a=row[m.away];if(!h||!a)return;
+  h.p++;a.p++;h.gf+=r.hs;h.ga+=r.as;a.gf+=r.as;a.ga+=r.hs;
+  if(r.hs>r.as){h.w++;a.l++;h.pts+=3;h.form.push('W');a.form.push('L')}else if(r.hs<r.as){a.w++;h.l++;a.pts+=3;a.form.push('W');h.form.push('L')}else{h.d++;a.d++;h.pts++;a.pts++;h.form.push('D');a.form.push('D')}});
+ const rows=Object.values(row).sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||T[x.id].name.localeCompare(T[y.id].name));
+ const n=D.teams.length-1;
+ $('#stS').textContent=`Everyone plays everyone once (${n} matches each). Win 3 · Draw 1 · Loss 0. Ranked by points, then goal difference, then goals scored. Top ${Q} go through to the semi-finals.`;
+ const t=$('#st'),H=(x,c,ti)=>el('th',{class:c===undefined?'n':c,title:ti||''},x);
+ t.replaceChildren(el('tr',{},H('#'),H('Team',''),H('P','n','Played'),H('W','n','Won'),H('D','n','Drawn'),H('L','n','Lost'),H('GF','n','Goals for'),H('GA','n','Goals against'),H('GD','n','Goal difference'),H('Pts'),H('Form','')));
+ rows.forEach((r,i)=>{const gd=r.gf-r.ga;
+  t.append(el('tr',{class:i===Q-1?'cut':''},el('td',{class:'n st-r'},i+1),el('td',{style:'white-space:nowrap'},el('span',{style:`color:${T[r.id].c};font-weight:700`},'● '),el('b',{},T[r.id].name)),
+   el('td',{class:'n'},r.p),el('td',{class:'n'},r.w),el('td',{class:'n'},r.d),el('td',{class:'n'},r.l),el('td',{class:'n'},r.gf),el('td',{class:'n'},r.ga),el('td',{class:'n'},(gd>0?'+':'')+gd),
+   el('td',{class:'n t'},r.pts),el('td',{},el('span',{class:'form'},r.form.slice(-5).map(f=>el('i',{class:'f'+f},f))))))});
+ return rows}
+
+/* knockout */
+function koSlot(label,home){const mm=/\(([^)]*?) v ([^)]*)\)/.exec(label||'');if(!mm)return['TBD'];
+ let a=mm[1].trim().split(/\s+/),b=mm[2].trim().split(/\s+/);
+ if(b.length>a.length)a=a.concat(b.slice(a.length));      // "1st" + "in group"
+ else if(a.length>b.length)b=a.slice(0,a.length-b.length).concat(b);                            // "losers of" + "SF2"
+ let t=(home?a:b).join(' ');t=t[0].toUpperCase()+t.slice(1);
+ const pos=/^(\d+)(st|nd|rd|th) in group/i.exec(t),ST=koSlot.st;
+ if(pos&&ST&&ST[+pos[1]-1]&&ST[+pos[1]-1].p){const id=ST[+pos[1]-1].id;return[t+' · ',el('b',{style:'color:var(--ink)'},T[id].name),koSlot.done?'':el('small',{},' (now)')]}
+ return[t]}
+function knockout(){const box=$('#ko');box.replaceChildren();const ko=D.matches.filter(m=>m.stage==='ko');
+ if(!ko.length)return box.append(el('p',{class:'scorers'},'No knockout matches yet.'));
+ const side=(m,home)=>{const id=home?m.home:m.away;if(id)return el('b',{},el('span',{style:`color:${T[id].c}`},'● '),T[id].name);
+  return el('span',{class:'scorers',style:'font-size:14px'},...koSlot(m.label,home))};
+ koSlot.st=standings();koSlot.done=D.matches.filter(m=>m.stage!=='ko').every(m=>D.results[m.id]);
+ ko.forEach(m=>{const r=D.results[m.id],title=(m.label||'Match').replace(/\s*\(.*\)\s*$/,'');
+  let win=null;if(r&&m.home&&m.away){win=r.hs>r.as?'h':r.hs<r.as?'a':r.hp!=null?(r.hp>r.ap?'h':'a'):null}
+  const line=(home)=>el('div',{class:'ko-l'+(win===(home?'h':'a')?' win':'')},side(m,home),el('span',{class:'ko-s'},r?String(home?r.hs:r.as)+(r.hp!=null?` (${home?r.hp:r.ap})`:''):''));
+  box.append(el('div',{class:'ko-c'+(/final/i.test(title)&&!/semi/i.test(title)?' fin':'')},el('div',{class:'ko-h'},el('span',{},title),el('span',{},when(m.kickoff))),line(true),line(false)))})}
 function rules(){const n={play:'Played',goal:'Goal',gkGoal:'GK goal',assist:'Assist',mvp:'MVP',cs:'Clean sheet',og:'Own goal',yc:'Yellow',rc:'Red'};
  $('#rules').replaceChildren(...Object.entries(D.pts).map(([k,v])=>el('div',{},el('b',{},(v>0?'+':'')+v),n[k]||k)));
  const a=D.arp,r=D.rules;
@@ -465,11 +552,11 @@ function rules(){const n={play:'Played',goal:'Goal',gkGoal:'GK goal',assist:'Ass
  ].map(t=>el('p',{},t)))}
 
 /* ---------- tabs ---------- */
-const TABS=['team','join','predict','table','fixtures','players','scoring'];
+const TABS=['team','join','predict','table','fixtures','standings','knockout','players','scoring'];
 function show(n){if(!TABS.includes(n))n=ME?'team':'join';if(n==='join'&&ME)n='team';
  $$('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==n);
  $$('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===n)));
- if(n==='table')leaderboard();if(n==='predict')predictions()}
+ if(n==='table')leaderboard();if(n==='predict')predictions();if(n==='standings')standings();if(n==='knockout')knockout()}
 $$('.tab').forEach(t=>t.addEventListener('click',()=>{location.hash=t.dataset.tab}));
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 boot().catch(e=>{document.querySelector('main').prepend(el('div',{class:'card msg bad'},'Could not load the game: '+e.message))});

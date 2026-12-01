@@ -39,7 +39,8 @@ function normalize(g) {
   g.results ||= {}; g.stats ||= {};
   g.pts = { play: 1, goal: 4, gkGoal: 6, assist: 3, mvp: 3, cs: 4, og: -2, yc: -1, rc: -3, ...(g.pts || {}) };
   g.arp = { start: 5000, perPoint: 200, floor: 3000, budget: 30000, ...(g.arp || {}) };
-  g.rules = { freeTransfers: 1, hitCost: 4, maxPerTeam: 2, ...(g.rules || {}) };
+  g.rules = { freeTransfers: 1, hitCost: 4, maxPerTeam: 2, qualify: 4, ...(g.rules || {}) };
+  g.matches.forEach(m => { if (m.stage !== 'group' && m.stage !== 'ko') m.stage = m.label && !(m.home && m.away) ? 'ko' : 'group'; });
   g.pred = { exact: 3, result: 1, ...(g.pred || {}) };
   g.squad = SQUAD;
   g.rounds.sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline));
@@ -163,6 +164,20 @@ function predScore(G, u) {
 const started = (m, now = Date.now()) => !!m && Number.isFinite(Date.parse(m.kickoff)) && Date.parse(m.kickoff) <= now;
 const openForPred = (m, now = Date.now()) => !!m && m.home && m.away && Number.isFinite(Date.parse(m.kickoff)) && Date.parse(m.kickoff) > now;
 
+/* ---------------- Usernames ---------------- */
+const cleanName = v => String(v || '').replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim();
+const unameKey = v => 'uname:' + cleanName(v).toLowerCase();
+function nameError(n) {
+  if (n.length < 3 || n.length > 30) return 'Username must be 3–30 characters.';
+  if (!/^[\p{L}\p{N} ._-]+$/u.test(n)) return 'Username can use letters, numbers, spaces, dots, dashes and underscores.';
+  return null;
+}
+async function findUserByLogin(login) {
+  let id = await redis(['GET', unameKey(login)]);
+  if (!id && /@/.test(login)) id = await redis(['GET', 'email:' + String(login).trim().toLowerCase()]); // accounts made before usernames
+  return id ? getUser(id) : null;
+}
+
 /* ---------------- Passwords & sessions ---------------- */
 function hashPw(pw) { const salt = crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(String(pw), salt, 32).toString('hex'); }
 function checkPw(pw, stored) {
@@ -207,6 +222,6 @@ async function rateLimit(req, bucket, max = 10, secs = 900) {
 module.exports = {
   redis, parse, body, hasDb, SQUAD,
   getGame, saveGame, engine, roundState,
-  squadIds, history, latest, squadAt, validateSquad, userScore, bankOf, predPoints, predScore, started, openForPred, allUsers, getUser, putUser,
+  squadIds, history, latest, squadAt, validateSquad, userScore, bankOf, predPoints, predScore, started, openForPred, allUsers, getUser, putUser, cleanName, unameKey, nameError, findUserByLogin,
   hashPw, checkPw, safeEq, makeToken, isAdmin, userCookie, clearUserCookie, sessionUserId, rateLimit,
 };

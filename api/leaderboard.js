@@ -10,11 +10,11 @@ module.exports = async (req, res) => {
     const rows = users.map(u => {
       const { total, per } = L.userScore(G, E, u, now);
       const cur = L.latest(u);
-      const value = L.squadIds(cur).reduce((s, i) => s + E.price(i), 0) + L.bankOf(G, E, u);
+      const bank = L.bankOf(G, E, u), squadValue = L.squadIds(cur).reduce((s, i) => s + E.price(i), 0), value = squadValue + bank;
       // only reveal squads that are already locked (like FPL)
       const shown = lockT ? L.squadAt(u, lockT) : null;
       return {
-        id: u.id, name: u.name, total, per, value,
+        id: u.id, name: u.name, total, per, value, bank, squadValue,
         last: locked ? (per[locked.id] ?? null) : null,
         squad: shown ? { gk: shown.gk, out: shown.out, cap: shown.cap } : null,
       };
@@ -33,6 +33,6 @@ module.exports = async (req, res) => {
       if (list.length) picks[m.id] = list.sort((a, b) => (b.pts ?? -1) - (a.pts ?? -1) || a.name.localeCompare(b.name));
     }
     res.setHeader('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=60');
-    return res.json({ rows, preds, picks, rounds: G.rounds.map(r => ({ id: r.id, name: r.name, deadline: r.deadline })), locked: locked && locked.id });
+    return res.json({ rows, preds, picks, budget: G.arp.budget, rounds: G.rounds.map(r => ({ id: r.id, name: r.name, deadline: r.deadline })), locked: locked && locked.id });
   } catch (e) { console.error(e); return res.status(500).json({ error: 'Server error.' }); }
 };

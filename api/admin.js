@@ -61,7 +61,7 @@ const sections = {
     const teamIds = new Set(G.teams.map(t => t.id));
     let max = Math.max(0, ...G.matches.map(m => +String(m.id).replace(/\D/g, '') || 0));
     const matches = v.map(m => {
-      const o = { id: str(m.id, 20) || 'm' + (++max), kickoff: iso(m.kickoff), home: str(m.home, 20), away: str(m.away, 20), label: str(m.label, 80) };
+      const o = { id: str(m.id, 20) || 'm' + (++max), kickoff: iso(m.kickoff), home: str(m.home, 20), away: str(m.away, 20), label: str(m.label, 80), stage: m.stage === 'ko' ? 'ko' : 'group' };
       need(!o.home || teamIds.has(o.home), 'Unknown home team.');
       need(!o.away || teamIds.has(o.away), 'Unknown away team.');
       need(!o.home || o.home !== o.away, 'A team cannot play itself.');
@@ -131,7 +131,7 @@ module.exports = async (req, res) => {
       const G = await L.getGame(), E = L.engine(G);
       const users = (await L.allUsers()).map(u => {
         const { total } = L.userScore(G, E, u), cur = L.latest(u);
-        return { id: u.id, name: u.name, email: u.email, phone: u.phone, at: u.at, hasPw: !!u.pw, total, predPts: L.predScore(G, u).pts, bank: L.bankOf(G, E, u), gk: cur.gk, out: cur.out, cap: cur.cap };
+        return { id: u.id, name: u.name, email: u.email || '', at: u.at, hasPw: !!u.pw, total, predPts: L.predScore(G, u).pts, bank: L.bankOf(G, E, u), gk: cur.gk, out: cur.out, cap: cur.cap };
       }).sort((a, b) => b.total - a.total || String(b.at).localeCompare(String(a.at)));
       return res.json({ users });
     }
@@ -169,8 +169,10 @@ module.exports = async (req, res) => {
     }
     if (action === 'delete') {
       const u = await L.getUser(b.id); if (!u) return res.status(404).json({ error: 'Not found.' });
-      await L.redis(['DEL', 'user:' + u.id]); await L.redis(['DEL', 'email:' + u.email]);
-      await L.redis(['DEL', 'phone:' + String(u.phone).replace(/[^\d+]/g, '')]); await L.redis(['SREM', 'users', u.id]);
+      await L.redis(['DEL', 'user:' + u.id]); await L.redis(['DEL', L.unameKey(u.name)]);
+      if (u.email) await L.redis(['DEL', 'email:' + u.email]);
+      if (u.phone) await L.redis(['DEL', 'phone:' + String(u.phone).replace(/[^\d+]/g, '')]);
+      await L.redis(['SREM', 'users', u.id]);
       return res.json({ ok: true });
     }
     if (action === 'resetpw') {

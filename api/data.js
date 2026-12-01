@@ -18,7 +18,10 @@ module.exports = async (req, res) => {
   try {
     const G = await L.getGame(), E = L.engine(G);
     const out = publicGame(G, E);
-    out.managers = await L.redis(['SCARD', 'users']);
+    const users = await L.allUsers(), cnt = {};
+    users.forEach(u => L.squadIds(L.latest(u)).forEach(i => { cnt[i] = (cnt[i] || 0) + 1; }));
+    out.players.forEach(p => { p.sel = users.length ? Math.round(100 * (cnt[p.id] || 0) / users.length) : 0; });
+    out.managers = users.length;
     res.setHeader('Cache-Control', 'public, s-maxage=5, stale-while-revalidate=30');
     return res.json(out);
   } catch (e) { console.error(e); return res.status(500).json({ error: 'Server error.' }); }

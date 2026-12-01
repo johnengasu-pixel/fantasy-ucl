@@ -427,133 +427,152 @@
    "kickoff": "2026-11-28T19:00:00.000Z",
    "home": "barca",
    "away": "psg",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g2",
    "kickoff": "2026-11-28T19:40:00.000Z",
    "home": "city",
    "away": "real",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g3",
    "kickoff": "2026-11-28T20:20:00.000Z",
    "home": "bayern",
    "away": "liverpool",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g4",
    "kickoff": "2026-12-01T19:00:00.000Z",
    "home": "liverpool",
    "away": "real",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g5",
    "kickoff": "2026-12-01T19:40:00.000Z",
    "home": "barca",
    "away": "bayern",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g6",
    "kickoff": "2026-12-01T20:20:00.000Z",
    "home": "city",
    "away": "psg",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g7",
    "kickoff": "2026-12-02T19:00:00.000Z",
    "home": "bayern",
    "away": "city",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g8",
    "kickoff": "2026-12-02T19:40:00.000Z",
    "home": "psg",
    "away": "real",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g9",
    "kickoff": "2026-12-02T20:20:00.000Z",
    "home": "barca",
    "away": "liverpool",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g10",
    "kickoff": "2026-12-05T19:00:00.000Z",
    "home": "barca",
    "away": "real",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g11",
    "kickoff": "2026-12-05T19:40:00.000Z",
    "home": "city",
    "away": "liverpool",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g12",
    "kickoff": "2026-12-05T20:20:00.000Z",
    "home": "bayern",
    "away": "psg",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g13",
    "kickoff": "2026-12-08T19:00:00.000Z",
    "home": "liverpool",
    "away": "psg",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g14",
    "kickoff": "2026-12-08T19:40:00.000Z",
    "home": "bayern",
    "away": "real",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "g15",
    "kickoff": "2026-12-08T20:20:00.000Z",
    "home": "barca",
    "away": "city",
-   "label": ""
+   "label": "",
+   "stage": "group"
   },
   {
    "id": "sf1",
    "kickoff": "2026-12-09T19:00:00.000Z",
    "home": "",
    "away": "",
-   "label": "Semi-final 1 (1st v 4th in group)"
+   "label": "Semi-final 1 (1st v 4th in group)",
+   "stage": "ko"
   },
   {
    "id": "sf2",
    "kickoff": "2026-12-09T19:40:00.000Z",
    "home": "",
    "away": "",
-   "label": "Semi-final 2 (2nd v 3rd in group)"
+   "label": "Semi-final 2 (2nd v 3rd in group)",
+   "stage": "ko"
   },
   {
    "id": "third",
    "kickoff": "2026-12-12T19:00:00.000Z",
    "home": "",
    "away": "",
-   "label": "3rd-place match (losers of SF1 v SF2)"
+   "label": "3rd-place match (losers of SF1 v SF2)",
+   "stage": "ko"
   },
   {
    "id": "final",
    "kickoff": "2026-12-12T19:40:00.000Z",
    "home": "",
    "away": "",
-   "label": "Final (winner SF1 v winner SF2)"
+   "label": "Final (winner SF1 v winner SF2)",
+   "stage": "ko"
   }
  ],
  "rounds": [
@@ -817,6 +836,7 @@
  "rules": {
   "freeTransfers": 1,
   "hitCost": 4,
-  "maxPerTeam": 2
+  "maxPerTeam": 2,
+  "qualify": 4
  }
 }

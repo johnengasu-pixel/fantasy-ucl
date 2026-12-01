@@ -73,7 +73,7 @@ tr.played td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
 </section>
 
 <section class="box hide" data-p="fixtures">
- <h2>Fixtures</h2><p class="sub">Leave the teams empty for knockout games until you know who's playing (use the label, e.g. "Semi-final 1").</p>
+ <h2>Fixtures</h2><p class="sub">Group matches count in the standings; knockout matches don't. Leave knockout teams empty until you know who's playing, and use the label, e.g. "Semi-final 1 (1st v 4th in group)".</p>
  <div class="w"><table id="fx"></table></div>
  <div class="bar" style="margin-top:12px;justify-content:flex-start"><button class="g" id="fxAdd">+ Add match</button><button id="fxS">Save fixtures</button></div>
  <div class="err" id="fxE"></div>
@@ -104,7 +104,7 @@ tr.played td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
  <h2 style="margin-top:18px">Points</h2><div class="grid" id="sPts"></div>
  <h2 style="margin-top:18px">Money (ARP)</h2><div class="grid" id="sArp"></div>
  <h2 style="margin-top:18px">Match predictions</h2><div class="grid" id="sPred"></div>
- <h2 style="margin-top:18px">Transfers</h2><div class="grid" id="sRules"></div>
+ <h2 style="margin-top:18px">Transfers &amp; tournament</h2><div class="grid" id="sRules"></div>
  <p class="mut">Before the first gameweek deadline (and for a manager's first gameweek) transfers are unlimited and free, like FPL.</p>
  <div class="err" id="sE"></div><button id="sS">Save settings</button>
  <h2 style="margin-top:28px;color:var(--bad)">Danger zone</h2>
@@ -180,13 +180,14 @@ $('#rdS').onclick=()=>run($('#rdS'),$('#rdE'),()=>api('save',{section:'rounds',v
 /* ---------- fixtures & teams ---------- */
 let F=[],TM=[];
 function drawFixtures(){F=G.matches.map(m=>({...m}));renderFixtures()}
-function renderFixtures(){const t=$('#fx');t.replaceChildren(el('tr',{},el('th',{},'Kick-off'),el('th',{},'Home'),el('th',{},'Away'),el('th',{},'Label (optional)'),el('th',{class:'n'},'Result'),el('th',{})));
+function renderFixtures(){const t=$('#fx');t.replaceChildren(el('tr',{},el('th',{},'Kick-off'),el('th',{},'Home'),el('th',{},'Away'),el('th',{},'Stage'),el('th',{},'Label (optional)'),el('th',{class:'n'},'Result'),el('th',{})));
  F.forEach((m,i)=>{const h=tsel(m.home,'— TBD —'),a=tsel(m.away,'— TBD —');h.onchange=e=>m.home=e.target.value;a.onchange=e=>m.away=e.target.value;
   t.append(el('tr',{},el('td',{},el('input',{type:'datetime-local',value:toLocal(m.kickoff),oninput:e=>m.kickoff=fromLocal(e.target.value)})),el('td',{},h),el('td',{},a),
+   el('td',{},el('select',{onchange:e=>m.stage=e.target.value},el('option',{value:'group',selected:m.stage!=='ko'},'Group'),el('option',{value:'ko',selected:m.stage==='ko'},'Knockout'))),
    el('td',{},el('input',{value:m.label||'',placeholder:'e.g. Final',style:'width:170px',oninput:e=>m.label=e.target.value})),
    el('td',{class:'n'},G.results[m.id]?'✓':''),
    el('td',{},el('button',{class:'d s',onclick:()=>{if(G.results[m.id]&&!confirm('This match has a result. Delete it and its stats?'))return;F.splice(i,1);renderFixtures()}},'Delete'))))})}
-$('#fxAdd').onclick=()=>{F.push({id:'',kickoff:'',home:'',away:'',label:''});renderFixtures()};
+$('#fxAdd').onclick=()=>{F.push({id:'',kickoff:'',home:'',away:'',label:'',stage:'group'});renderFixtures()};
 $('#fxS').onclick=()=>run($('#fxS'),$('#fxE'),()=>api('save',{section:'matches',value:F}),'Fixtures saved');
 function drawTeams(){TM=G.teams.map(t=>({...t}));renderTeams()}
 function renderTeams(){const t=$('#tm');t.replaceChildren(el('tr',{},el('th',{},'Colour'),el('th',{},'Name'),el('th',{class:'n'},'Players'),el('th',{})));
@@ -217,22 +218,22 @@ $('#plS').onclick=()=>run($('#plS'),$('#plE'),()=>api('save',{section:'players',
 const nm=id=>P[id]?.name||id;
 async function loadUsers(){try{U=(await api('users')).users;drawUsers()}catch(e){toast(e.message,true)}}
 function drawUsers(){const q=$('#uQ').value.trim().toLowerCase();$('#cnt').textContent=`Managers (${U.length})`;const t=$('#ut');
- t.replaceChildren(el('tr',{},el('th',{},'#'),el('th',{},'Name'),el('th',{class:'n'},'Fantasy'),el('th',{class:'n'},'Predict'),el('th',{},'Email'),el('th',{},'Phone'),el('th',{},'Current squad'),el('th',{},'Joined'),el('th',{})));
- U.forEach((u,i)=>{if(q&&![u.name,u.email,u.phone].join(' ').toLowerCase().includes(q))return;
-  t.append(el('tr',{},el('td',{class:'mut'},i+1),el('td',{},u.name,u.hasPw?'':el('div',{class:'mut',style:'color:var(--bad)'},'no password')),el('td',{class:'n'},el('b',{},u.total)),el('td',{class:'n'},u.predPts),el('td',{},u.email),el('td',{},u.phone),
+ t.replaceChildren(el('tr',{},el('th',{},'#'),el('th',{},'Username'),el('th',{class:'n'},'Fantasy'),el('th',{class:'n'},'Predict'),el('th',{},'Current squad'),el('th',{},'Joined'),el('th',{})));
+ U.forEach((u,i)=>{if(q&&![u.name,u.email].join(' ').toLowerCase().includes(q))return;
+  t.append(el('tr',{},el('td',{class:'mut'},i+1),el('td',{},u.name,u.hasPw?'':el('div',{class:'mut',style:'color:var(--bad)'},'no password')),el('td',{class:'n'},el('b',{},u.total)),el('td',{class:'n'},u.predPts),
    el('td',{style:'font-size:12px;max-width:320px'},[u.gk,...u.out].map(id=>nm(id)+(id===u.cap?' (C)':'')).join(', ')),
    el('td',{class:'mut'},new Date(u.at).toLocaleDateString('en-GB')),
-   el('td',{style:'white-space:nowrap'},el('button',{class:'g s',onclick:async()=>{if(!confirm(`Create a new login code for ${u.name}? Their old password will stop working.`))return;try{const{code}=await api('resetpw',{id:u.id});u.hasPw=true;drawUsers();prompt(`Login code for ${u.name} (${u.email}) — send it to them:`,code)}catch(e){toast(e.message,true)}}},'Login code'),' ',
+   el('td',{style:'white-space:nowrap'},el('button',{class:'g s',onclick:async()=>{if(!confirm(`Create a new login code for ${u.name}? Their old password will stop working.`))return;try{const{code}=await api('resetpw',{id:u.id});u.hasPw=true;drawUsers();prompt(`Login code for ${u.name}. Send it to them; they log in with their username and this code:`,code)}catch(e){toast(e.message,true)}}},'Login code'),' ',
     el('button',{class:'d s',onclick:async()=>{if(confirm('Delete '+u.name+'? This cannot be undone.')){try{await api('delete',{id:u.id});U=U.filter(x=>x.id!==u.id);drawUsers()}catch(e){toast(e.message,true)}}}},'Delete'))))})}
 $('#uQ').oninput=drawUsers;
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(G&&h!==tab&&TABS.some(([k])=>k===h))show(h)});
 $('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';
- const rows=[['date','name','email','phone','fantasy points','prediction points','gk','outfield','captain'],...U.map(u=>[u.at,u.name,u.email,u.phone,u.total,u.predPts,nm(u.gk),u.out.map(nm).join('; '),nm(u.cap)])];
+ const rows=[['date','username','fantasy points','prediction points','gk','outfield','captain'],...U.map(u=>[u.at,u.name,u.total,u.predPts,nm(u.gk),u.out.map(nm).join('; '),nm(u.cap)])];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='managers.csv';a.click()};
 
 /* ---------- settings ---------- */
 const LBL={play:'Played',goal:'Goal (outfield)',gkGoal:'Goal (GK)',assist:'Assist',mvp:'MVP',cs:'Clean sheet (GK & CB)',og:'Own goal',yc:'Yellow card',rc:'Red card',
- start:'Starting price',perPoint:'Price change per point',floor:'Minimum price',budget:'Manager budget',exact:'Exact score',result:'Right winner or draw',freeTransfers:'Free transfers per gameweek',hitCost:'Points cost per extra transfer',maxPerTeam:'Max players from one team'};
+ start:'Starting price',perPoint:'Price change per point',floor:'Minimum price',budget:'Manager budget',exact:'Exact score',result:'Right winner or draw',freeTransfers:'Free transfers per gameweek',hitCost:'Points cost per extra transfer',maxPerTeam:'Max players from one team',qualify:'Teams that reach the semi-finals'};
 function drawSettings(){$('#sName').value=G.name;
  [['sPts',G.pts],['sArp',G.arp],['sPred',G.pred],['sRules',G.rules]].forEach(([id,o])=>{$('#'+id).replaceChildren(...Object.entries(o).map(([k,v])=>el('label',{},LBL[k]||k,el('input',{type:'number',value:v,'data-k':k}))))})}
 const grab=id=>Object.fromEntries($$('#'+id+' input').map(i=>[i.dataset.k,i.value]));
