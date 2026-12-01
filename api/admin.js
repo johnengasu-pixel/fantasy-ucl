@@ -48,7 +48,7 @@ const sections = {
     const E = L.engine(G), old = Object.fromEntries(G.players.map(p => [p.id, p]));
     players.forEach(p => {   // a new or changed base price starts counting points from now
       const o = old[p.id];
-      p.basePts = o && String(o.price ?? '') === String(p.price ?? '') ? (o.basePts || 0) : (E.total[p.id] || 0);
+      p.basePts = o && String(o.price ?? '') === String(p.price ?? '') ? (o.basePts || 0) : (E.pricePts[p.id] || 0);
     });
     uniq(players, 'player');
     const keep = new Set(players.map(p => p.id));
@@ -129,7 +129,7 @@ module.exports = async (req, res) => {
     if (action === 'game') {
       const G = await L.getGame(), E = L.engine(G);
       const out = publicGame(G, E);
-      out.players = G.players.map(p => ({ ...p, pts: E.total[p.id] || 0, since: (E.total[p.id] || 0) - (p.basePts || 0), live: E.price(p.id) }));
+      out.players = G.players.map(p => ({ ...p, pts: E.total[p.id] || 0, since: (E.pricePts[p.id] || 0) - (p.basePts || 0), live: E.price(p.id) }));
       out.db = L.hasDb;
       return res.json(out);
     }

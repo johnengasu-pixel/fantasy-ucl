@@ -86,7 +86,7 @@ tr.played td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
 </section>
 
 <section class="box hide" data-p="players">
- <div class="bar"><div><h2>Players &amp; prices</h2><p class="sub" style="margin:0">Live price = base price + the price step for every few points earned since the base was set (see Settings). Changing a base price restarts that player's count from now.</p></div>
+ <div class="bar"><div><h2>Players &amp; prices</h2><p class="sub" style="margin:0">Live price = base price + the price step for every few points earned since the base was set (see Settings). Points only count once their whole gameweek has results, so prices change between gameweeks. Changing a base price restarts that player's count from now.</p></div>
  <input id="plQ" placeholder="Search…" style="width:180px"></div>
  <div class="w"><table id="pl"></table></div>
  <div class="bar" style="margin-top:12px;justify-content:flex-start"><button class="g" id="plAdd">+ Add player</button><button id="plS">Save players</button></div>
@@ -201,7 +201,7 @@ $('#tmS').onclick=()=>run($('#tmS'),$('#tmE'),()=>api('save',{section:'teams',va
 let PL=[];
 function drawPlayers(){PL=G.players.map(p=>({...p}));renderPlayers()}
 function renderPlayers(){const q=$('#plQ').value.trim().toLowerCase(),t=$('#pl');
- t.replaceChildren(el('tr',{},el('th',{},'Name'),el('th',{},'Team'),el('th',{},'Pos'),el('th',{class:'n'},'Points'),el('th',{},'Base price'),el('th',{class:'n',title:'Points earned since the base price was set'},'Pts since'),el('th',{class:'n'},'Live price'),el('th',{})));
+ t.replaceChildren(el('tr',{},el('th',{},'Name'),el('th',{},'Team'),el('th',{},'Pos'),el('th',{class:'n'},'Points'),el('th',{},'Base price'),el('th',{class:'n',title:'Points from completed gameweeks since the base price was set'},'Pts since'),el('th',{class:'n'},'Live price'),el('th',{})));
  PL.forEach((p,i)=>{if(q&&!p.name.toLowerCase().includes(q)&&!tname(p.team).toLowerCase().includes(q))return;
   const ts=tsel(p.team);ts.onchange=e=>p.team=e.target.value;
   const ps=el('select',{onchange:e=>p.pos=e.target.value},['GK','CB','CM','ST'].map(x=>el('option',{selected:x===p.pos},x)));

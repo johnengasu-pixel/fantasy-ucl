@@ -894,5 +894,6 @@
   "hitCost": 4,
   "maxPerTeam": 2,
   "qualify": 4
- }
+ },
+ "version": 2
 }

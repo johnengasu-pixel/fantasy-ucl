@@ -48,8 +48,22 @@ function normalize(g) {
   g.matches.sort((a, b) => (Date.parse(a.kickoff) || 9e15) - (Date.parse(b.kickoff) || 9e15));
   return g;
 }
+// When data/seed.json gets a higher "version", bring the stored game up to date once:
+// player prices/names, money settings and match stages come from the seed; results, stats and deadlines are kept.
+function migrate(g) {
+  if (!g || (g.version || 1) >= (SEED.version || 1)) return false;
+  const S = Object.fromEntries(SEED.players.map(p => [p.id, p]));
+  g.players.forEach(p => { const s = S[p.id]; if (s) { p.price = s.price; p.basePts = s.basePts || 0; p.name = s.name; } });
+  g.arp = { ...SEED.arp };
+  const SM = Object.fromEntries(SEED.matches.map(m => [m.id, m]));
+  g.matches.forEach(m => { if (SM[m.id]) m.stage = SM[m.id].stage; });
+  g.rules = { ...(g.rules || {}), qualify: (SEED.rules || {}).qualify ?? 4 };
+  g.version = SEED.version;
+  return true;
+}
 async function getGame() {
   const g = parse(await redis(['GET', 'game']));
+  if (g && migrate(g)) await saveGame(normalize(g));
   return normalize(g || JSON.parse(JSON.stringify(SEED)));
 }
 async function saveGame(g) {
@@ -86,13 +100,18 @@ function engine(G) {
   }
   // price = base price (set by admin) + step for every `every` points earned since the base was set
   const base = id => { const p = P[id]; return p && p.price != null && p.price !== '' ? Number(p.price) : G.arp.start; };
+  // prices only move once a gameweek is complete (every match in it has a result)
+  const roundOf = {}; G.rounds.forEach(r => (r.matches || []).forEach(m => { roundOf[m] = r; }));
+  const done = mid => { const r = roundOf[mid]; return r ? (r.matches || []).every(m => G.results[m]) : !!G.results[mid]; };
+  const pricePts = {}; G.players.forEach(p => { pricePts[p.id] = 0; });
+  for (const [mid, list] of Object.entries(mp)) if (done(mid)) for (const [pid, v] of Object.entries(list)) pricePts[pid] = (pricePts[pid] || 0) + v;
   const price = id => {
     const p = P[id]; if (!p) return 0;
-    const gained = (total[id] || 0) - (p.basePts || 0);
+    const gained = (pricePts[id] || 0) - (p.basePts || 0);
     const steps = G.arp.every > 0 ? Math.trunc(gained / G.arp.every) : 0;
     return Math.round(10 * Math.max(G.arp.floor, base(id) + steps * G.arp.step)) / 10;
   };
-  return { P, M, mp, total, price, base };
+  return { P, M, mp, total, price, base, pricePts };
 }
 function roundState(G, now = Date.now()) {
   const rs = G.rounds;

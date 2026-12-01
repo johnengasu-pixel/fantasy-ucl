@@ -489,7 +489,7 @@ function seasonStats(){const o={};D.players.forEach(p=>o[p.id]={mp:0,g:0,a:0,yc:
    const team=s.t||p.team;if(r&&m&&(p.pos==='GK'||p.pos==='CB')&&(team===m.home||team===m.away)&&Number(team===m.home?r.as:r.hs)===0)x.cs++})}
  return o}
 function players(){SP=SP||seasonStats();
- $('#ptS').textContent=`Prices rise ${fmt(D.arp.step)} for every ${D.arp.every} points a player earns (and drop the same way, minimum ${fmt(D.arp.floor)}). “Selected” = share of managers who have him in their squad.`;
+ $('#ptS').textContent=`Prices rise ${fmt(D.arp.step)} for every ${D.arp.every} points a player earns (and drop the same way, minimum ${fmt(D.arp.floor)}). Prices update once each gameweek is finished. “Selected” = share of managers who have him in their squad.`;
  const f=$('#pf');f.replaceChildren();[['all','All'],...ORDER.map(k=>[k,k]),...D.teams.map(t=>[t.id,t.name])].forEach(([k,l])=>f.append(el('button',{class:'chip'+(k===pf?' on':''),onclick:()=>{pf=k;players()}},l)));
  const srt=$('#psort').value,q=$('#pq').value.trim().toLowerCase();
  const val=p=>srt==='g'||srt==='a'?SP[p.id][srt]:p[srt];
@@ -548,7 +548,7 @@ function rules(){const n={play:'Played',goal:'Goal',gkGoal:'GK goal',assist:'Ass
   `Each gameweek has a deadline. Your squad at the deadline is the one that scores for that gameweek's matches. Changes made after a deadline count from the next gameweek.`,
   `Transfers: ${r.freeTransfers} free per gameweek, each extra one costs ${r.hitCost} points. Before your first deadline transfers are unlimited. Changing captain is always free.`,
   `Match predictions: predict the score of every match before kick-off. Exact score earns ${D.pred.exact} points, the right winner or a draw earns ${D.pred.result}. Predictions have their own leaderboard.`,
-  `Prices: each player starts at a price set by the organiser (${fmt(Math.min(...D.players.map(p=>p.base??p.price)))} to ${fmt(Math.max(...D.players.map(p=>p.base??p.price)))}). Every ${D.arp.every} points he earns adds ${fmt(D.arp.step)} to his price, and every ${D.arp.every} points lost takes ${fmt(D.arp.step)} off (minimum ${fmt(D.arp.floor)}). You buy and sell at the current price, so buying players before they score grows your team value.`
+  `Prices: each player starts at a price set by the organiser (${fmt(Math.min(...D.players.map(p=>p.base??p.price)))} to ${fmt(Math.max(...D.players.map(p=>p.base??p.price)))}). Every ${D.arp.every} points he earns adds ${fmt(D.arp.step)} to his price, and every ${D.arp.every} points lost takes ${fmt(D.arp.step)} off (minimum ${fmt(D.arp.floor)}). Prices change once per gameweek, after all its matches are played, ready for the next deadline. You buy and sell at the current price, so buying players before they score grows your team value.`
  ].map(t=>el('p',{},t)))}
 
 /* ---------- tabs ---------- */
