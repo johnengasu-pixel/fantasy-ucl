@@ -1,0 +1,190 @@
+// Shared helpers. Files starting with "_" are not exposed as routes by Vercel.
+const crypto = require('crypto');
+const SEED = require('../data/seed.json');
+
+/* ---------------- Redis (Upstash REST) ---------------- */
+const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const mem = globalThis.__mem || (globalThis.__mem = { kv: new Map(), sets: new Map() });
+const hasDb = !!(URL_ && TOKEN);
+
+async function redis(cmd) {
+  if (!hasDb) { // demo fallback (NOT persistent)
+    const [op, k, v, x] = cmd, set = () => mem.sets.get(k) || mem.sets.set(k, new Set()).get(k);
+    switch (op) {
+      case 'SET': if (x === 'NX' && mem.kv.has(k)) return null; mem.kv.set(k, v); return 'OK';
+      case 'GET': return mem.kv.has(k) ? mem.kv.get(k) : null;
+      case 'MGET': return cmd.slice(1).map(i => mem.kv.has(i) ? mem.kv.get(i) : null);
+      case 'DEL': mem.kv.delete(k); return 1;
+      case 'SADD': set().add(v); return 1;
+      case 'SREM': set().delete(v); return 1;
+      case 'SMEMBERS': return [...set()];
+      case 'SCARD': return set().size;
+      case 'INCR': { const n = (+mem.kv.get(k) || 0) + 1; mem.kv.set(k, String(n)); return n; }
+      default: return 1; // EXPIRE etc.
+    }
+  }
+  const r = await fetch(URL_, { method: 'POST', headers: { Authorization: 'Bearer ' + TOKEN }, body: JSON.stringify(cmd) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j.result;
+}
+const parse = r => (r == null ? null : typeof r === 'string' ? JSON.parse(r) : r);
+const body = req => (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}));
+
+/* ---------------- Game state ---------------- */
+const SQUAD = { GK: 1, CB: 2, CM: 2, ST: 1 };
+function normalize(g) {
+  g.teams ||= []; g.players ||= []; g.matches ||= []; g.rounds ||= [];
+  g.results ||= {}; g.stats ||= {};
+  g.pts = { play: 1, goal: 4, gkGoal: 6, assist: 3, mvp: 3, cs: 4, og: -2, yc: -1, rc: -3, ...(g.pts || {}) };
+  g.arp = { start: 5000, perPoint: 200, floor: 3000, budget: 30000, ...(g.arp || {}) };
+  g.rules = { freeTransfers: 1, hitCost: 4, maxPerTeam: 2, ...(g.rules || {}) };
+  g.squad = SQUAD;
+  g.rounds.sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline));
+  g.matches.sort((a, b) => (Date.parse(a.kickoff) || 9e15) - (Date.parse(b.kickoff) || 9e15));
+  return g;
+}
+async function getGame() {
+  const g = parse(await redis(['GET', 'game']));
+  return normalize(g || JSON.parse(JSON.stringify(SEED)));
+}
+async function saveGame(g) {
+  delete g.squad;
+  g.updated = new Date().toISOString();
+  await redis(['SET', 'game', JSON.stringify(g)]);
+  return normalize(g);
+}
+
+/* ---------------- Scoring engine ---------------- */
+function statPoints(G, p, s, m, r) {
+  const P = G.pts, gk = p.pos === 'GK';
+  let t = P.play + (s.g || 0) * (gk ? P.gkGoal : P.goal) + (s.a || 0) * P.assist + (s.mvp ? P.mvp : 0)
+    + (s.og || 0) * P.og + (s.yc || 0) * P.yc + (s.rc || 0) * P.rc;
+  const team = s.t || p.team;
+  if (r && m && (gk || p.pos === 'CB') && (team === m.home || team === m.away)) {
+    const conceded = team === m.home ? r.as : r.hs;
+    if (Number(conceded) === 0) t += P.cs;
+  }
+  return t;
+}
+function engine(G) {
+  const P = Object.fromEntries(G.players.map(p => [p.id, p]));
+  const M = Object.fromEntries(G.matches.map(m => [m.id, m]));
+  const mp = {}, total = {};
+  G.players.forEach(p => { total[p.id] = 0; });
+  for (const [mid, list] of Object.entries(G.stats)) {
+    mp[mid] = {};
+    for (const s of list || []) {
+      const p = P[s.p]; if (!p) continue;
+      const v = statPoints(G, p, s, M[mid], G.results[mid]);
+      mp[mid][s.p] = v; total[s.p] += v;
+    }
+  }
+  const price = id => {
+    const p = P[id]; if (!p) return 0;
+    if (p.price != null && p.price !== '') return Number(p.price);
+    return Math.max(G.arp.floor, G.arp.start + G.arp.perPoint * (total[id] || 0));
+  };
+  return { P, M, mp, total, price };
+}
+function roundState(G, now = Date.now()) {
+  const rs = G.rounds;
+  const next = rs.find(r => Date.parse(r.deadline) > now) || null;
+  let locked = null; for (const r of rs) if (Date.parse(r.deadline) <= now) locked = r;
+  return { next, locked };
+}
+
+/* ---------------- Squads & users ---------------- */
+const squadIds = e => [e.gk, ...e.out];
+const history = u => (u.squads && u.squads.length ? u.squads : [{ at: u.at, gk: u.gk, out: u.out, cap: u.cap }]);
+const latest = u => { const h = history(u); return h[h.length - 1]; };
+function squadAt(u, t) { let e = null; for (const s of history(u)) if (Date.parse(s.at) <= t) e = s; return e; }
+
+function validateSquad(G, E, b) {
+  const { gk, out, cap } = b || {}, byId = E.P;
+  const squad = [gk, ...(Array.isArray(out) ? out : [])];
+  if (!byId[gk] || byId[gk].pos !== 'GK') return 'Pick one goalkeeper.';
+  const nOut = Object.values(SQUAD).reduce((a, b) => a + b, 0) - SQUAD.GK;
+  if (!Array.isArray(out) || out.length !== nOut || new Set(squad).size !== squad.length || out.some(i => !byId[i] || byId[i].pos === 'GK'))
+    return `Pick ${nOut} different outfield players.`;
+  for (const [pos, n] of Object.entries(SQUAD))
+    if (squad.filter(i => byId[i].pos === pos).length !== n) return 'Squad must be ' + Object.entries(SQUAD).map(([k, v]) => `${v} ${k}`).join(', ') + '.';
+  const perTeam = {}; squad.forEach(i => { perTeam[byId[i].team] = (perTeam[byId[i].team] || 0) + 1; });
+  if (Object.values(perTeam).some(n => n > G.rules.maxPerTeam)) return `No more than ${G.rules.maxPerTeam} players from the same team.`;
+  if (!squad.includes(cap)) return 'Pick a captain from your squad.';
+  return null;
+}
+
+function userScore(G, E, u, now = Date.now()) {
+  let total = 0; const per = {};
+  G.rounds.forEach((r, i) => {
+    const D = Date.parse(r.deadline); if (D > now) return;
+    const e = squadAt(u, D); if (!e) return;
+    let pts = 0;
+    for (const mid of r.matches || []) for (const pid of squadIds(e)) pts += (E.mp[mid]?.[pid] || 0) * (pid === e.cap ? 2 : 1);
+    const prevD = i ? Date.parse(G.rounds[i - 1].deadline) : -Infinity;
+    if (e.hits && Date.parse(e.at) > prevD) pts -= e.hits;
+    per[r.id] = pts; total += pts;
+  });
+  return { total, per };
+}
+function bankOf(G, E, u) {
+  if (u.bank != null) return u.bank;
+  return Math.max(0, G.arp.budget - squadIds(latest(u)).reduce((s, i) => s + E.price(i), 0));
+}
+async function allUsers() {
+  const ids = await redis(['SMEMBERS', 'users']);
+  const rows = ids.length ? await redis(['MGET', ...ids.map(i => 'user:' + i)]) : [];
+  return rows.map(parse).filter(Boolean);
+}
+const getUser = async id => parse(await redis(['GET', 'user:' + id]));
+const putUser = u => redis(['SET', 'user:' + u.id, JSON.stringify(u)]);
+
+/* ---------------- Passwords & sessions ---------------- */
+function hashPw(pw) { const salt = crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(String(pw), salt, 32).toString('hex'); }
+function checkPw(pw, stored) {
+  if (!stored) return false;
+  const [salt, h] = stored.split(':');
+  const x = crypto.scryptSync(String(pw), salt, 32), y = Buffer.from(h, 'hex');
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+const devSecret = globalThis.__devSecret || (globalThis.__devSecret = crypto.randomBytes(32).toString('hex'));
+const SECRET = () => process.env.SESSION_SECRET || process.env.ADMIN_SECRET || devSecret;
+const sign = p => crypto.createHmac('sha256', SECRET()).update(p).digest('base64url');
+const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+const cookie = (req, name) => { const m = new RegExp('(?:^|;\\s*)' + name + '=([^;]+)').exec(req.headers.cookie || ''); return m ? m[1] : null; };
+
+// admin token: "<exp>.<sig(exp)>" ; user token: "<id>.<exp>.<sig('u|'+id+'|'+exp)>"
+const makeToken = () => { const p = String(Date.now() + 8 * 3600e3); return p + '.' + sign(p); };
+function isAdmin(req) {
+  if (!process.env.ADMIN_SECRET) return false;
+  const c = cookie(req, 'adm'); if (!c) return false;
+  const [p, sig] = c.split('.');
+  return !!sig && /^\d+$/.test(p) && safeEq(sig, sign(p)) && Number(p) > Date.now();
+}
+const USER_DAYS = 60;
+function userCookie(id) {
+  const exp = String(Date.now() + USER_DAYS * 864e5);
+  return `uid=${id}.${exp}.${sign('u|' + id + '|' + exp)}; Max-Age=${USER_DAYS * 86400}; HttpOnly; Secure; SameSite=Lax; Path=/`;
+}
+const clearUserCookie = 'uid=; Max-Age=0; HttpOnly; Secure; SameSite=Lax; Path=/';
+function sessionUserId(req) {
+  const c = cookie(req, 'uid'); if (!c) return null;
+  const [id, exp, sig] = c.split('.');
+  return id && sig && safeEq(sig, sign('u|' + id + '|' + exp)) && Number(exp) > Date.now() ? id : null;
+}
+async function rateLimit(req, bucket, max = 10, secs = 900) {
+  const ip = String(req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
+  const key = `rl:${bucket}:${ip}`;
+  const n = await redis(['INCR', key]);
+  if (n === 1) await redis(['EXPIRE', key, secs]);
+  return n <= max;
+}
+
+module.exports = {
+  redis, parse, body, hasDb, SQUAD,
+  getGame, saveGame, engine, roundState,
+  squadIds, history, latest, squadAt, validateSquad, userScore, bankOf, allUsers, getUser, putUser,
+  hashPw, checkPw, safeEq, makeToken, isAdmin, userCookie, clearUserCookie, sessionUserId, rateLimit,
+};
