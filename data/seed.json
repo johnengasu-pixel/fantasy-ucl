@@ -1,0 +1,822 @@
+{
+ "name": "دورة ابطال اوروبا",
+ "teams": [
+  {
+   "id": "barca",
+   "name": "Barcelona",
+   "c": "#a50044"
+  },
+  {
+   "id": "psg",
+   "name": "PSG",
+   "c": "#004170"
+  },
+  {
+   "id": "real",
+   "name": "Real Madrid",
+   "c": "#c9a227"
+  },
+  {
+   "id": "city",
+   "name": "Man City",
+   "c": "#6cabdd"
+  },
+  {
+   "id": "liverpool",
+   "name": "Liverpool",
+   "c": "#c8102e"
+  },
+  {
+   "id": "bayern",
+   "name": "Bayern",
+   "c": "#dc052d"
+  }
+ ],
+ "players": [
+  {
+   "name": "Mark T",
+   "team": "barca",
+   "pos": "GK",
+   "id": "p01",
+   "price": null
+  },
+  {
+   "name": "Bishoy hossam",
+   "team": "barca",
+   "pos": "CB",
+   "id": "p02",
+   "price": null
+  },
+  {
+   "name": "George raafat",
+   "team": "barca",
+   "pos": "CB",
+   "id": "p03",
+   "price": null
+  },
+  {
+   "name": "بولا ألفى رزق",
+   "team": "barca",
+   "pos": "CB",
+   "id": "p04",
+   "price": null
+  },
+  {
+   "name": "فيلوباتير هاني فوزي بخيت",
+   "team": "barca",
+   "pos": "CB",
+   "id": "p05",
+   "price": null
+  },
+  {
+   "name": "Philopatter hany",
+   "team": "barca",
+   "pos": "CM",
+   "id": "p06",
+   "price": null
+  },
+  {
+   "name": "David edwar zaki",
+   "team": "barca",
+   "pos": "ST",
+   "id": "p07",
+   "price": null
+  },
+  {
+   "name": "John Mikh",
+   "team": "barca",
+   "pos": "ST",
+   "id": "p08",
+   "price": null
+  },
+  {
+   "name": "Peter Emad Adly",
+   "team": "barca",
+   "pos": "CB",
+   "id": "p09",
+   "price": null
+  },
+  {
+   "name": "Andrew Sameh Abdu",
+   "team": "real",
+   "pos": "GK",
+   "id": "p10",
+   "price": null
+  },
+  {
+   "name": "Aziz Gamil",
+   "team": "real",
+   "pos": "CB",
+   "id": "p11",
+   "price": null
+  },
+  {
+   "name": "Bishoy nagy",
+   "team": "real",
+   "pos": "CB",
+   "id": "p12",
+   "price": null
+  },
+  {
+   "name": "Mina moner",
+   "team": "real",
+   "pos": "CB",
+   "id": "p13",
+   "price": null
+  },
+  {
+   "name": "Youhana ramzy",
+   "team": "real",
+   "pos": "CB",
+   "id": "p14",
+   "price": null
+  },
+  {
+   "name": "توني حسام صبحي فرج",
+   "team": "real",
+   "pos": "CB",
+   "id": "p15",
+   "price": null
+  },
+  {
+   "name": "Mina samy",
+   "team": "real",
+   "pos": "CM",
+   "id": "p16",
+   "price": null
+  },
+  {
+   "name": "كيرلس ميلاد مرزوق",
+   "team": "real",
+   "pos": "CM",
+   "id": "p17",
+   "price": null
+  },
+  {
+   "name": "جون ادوارد",
+   "team": "real",
+   "pos": "ST",
+   "id": "p18",
+   "price": null
+  },
+  {
+   "name": "ميلاد سامح حلمي",
+   "team": "city",
+   "pos": "GK",
+   "id": "p19",
+   "price": null
+  },
+  {
+   "name": "George emad wadie",
+   "team": "city",
+   "pos": "CB",
+   "id": "p20",
+   "price": null
+  },
+  {
+   "name": "Youssef gerges",
+   "team": "city",
+   "pos": "CB",
+   "id": "p21",
+   "price": null
+  },
+  {
+   "name": "بولا ماجد وفقي",
+   "team": "city",
+   "pos": "CB",
+   "id": "p22",
+   "price": null
+  },
+  {
+   "name": "ستيفن ثروت",
+   "team": "city",
+   "pos": "CB",
+   "id": "p23",
+   "price": null
+  },
+  {
+   "name": "Fady Wael",
+   "team": "city",
+   "pos": "CM",
+   "id": "p24",
+   "price": null
+  },
+  {
+   "name": "Kiro Rafaat",
+   "team": "city",
+   "pos": "CM",
+   "id": "p25",
+   "price": null
+  },
+  {
+   "name": "Youssef magdy",
+   "team": "city",
+   "pos": "CM",
+   "id": "p26",
+   "price": null
+  },
+  {
+   "name": "Andrew Ehab Lamiy",
+   "team": "city",
+   "pos": "ST",
+   "id": "p27",
+   "price": null
+  },
+  {
+   "name": "bishoy Alber",
+   "team": "psg",
+   "pos": "CB",
+   "id": "p28",
+   "price": null
+  },
+  {
+   "name": "Kirollos Sameh Hosny",
+   "team": "psg",
+   "pos": "CB",
+   "id": "p29",
+   "price": null
+  },
+  {
+   "name": "Magdy Fakhry",
+   "team": "psg",
+   "pos": "CB",
+   "id": "p30",
+   "price": null
+  },
+  {
+   "name": "Armia",
+   "team": "psg",
+   "pos": "CM",
+   "id": "p31",
+   "price": null
+  },
+  {
+   "name": "Mathew Milad Tawfik",
+   "team": "psg",
+   "pos": "GK",
+   "id": "p32",
+   "was": "CM",
+   "posSince": "2026-11-28T23:36:00Z",
+   "price": null
+  },
+  {
+   "name": "Mina Ashraf Nagy",
+   "team": "psg",
+   "pos": "CM",
+   "id": "p33",
+   "price": null
+  },
+  {
+   "name": "Toni yasser",
+   "team": "psg",
+   "pos": "CM",
+   "id": "p34",
+   "price": null
+  },
+  {
+   "name": "مارك ايهاب",
+   "team": "psg",
+   "pos": "GK",
+   "id": "p35",
+   "price": null
+  },
+  {
+   "name": "Rogeih",
+   "team": "psg",
+   "pos": "ST",
+   "id": "p36",
+   "price": null
+  },
+  {
+   "name": "بيير جرجس نبيل",
+   "team": "psg",
+   "pos": "CB",
+   "id": "p37",
+   "price": null
+  },
+  {
+   "name": "Joseph magdy",
+   "team": "liverpool",
+   "pos": "GK",
+   "id": "p38",
+   "price": null
+  },
+  {
+   "name": "Bavly Anwar",
+   "team": "liverpool",
+   "pos": "CB",
+   "id": "p56",
+   "price": null
+  },
+  {
+   "name": "Mina Melad Sedky",
+   "team": "liverpool",
+   "pos": "CB",
+   "id": "p40",
+   "price": null
+  },
+  {
+   "name": "Mohab adel",
+   "team": "liverpool",
+   "pos": "CB",
+   "id": "p41",
+   "price": null
+  },
+  {
+   "name": "يوسف فرج",
+   "team": "liverpool",
+   "pos": "CB",
+   "id": "p42",
+   "price": null
+  },
+  {
+   "name": "Abanoub Ehab",
+   "team": "liverpool",
+   "pos": "CM",
+   "id": "p43",
+   "price": null
+  },
+  {
+   "name": "Andrew Ibrahim",
+   "team": "liverpool",
+   "pos": "CM",
+   "id": "p44",
+   "price": null
+  },
+  {
+   "name": "Pavly",
+   "team": "liverpool",
+   "pos": "ST",
+   "id": "p45",
+   "price": null
+  },
+  {
+   "name": "Pola Eshak Rezeky",
+   "team": "liverpool",
+   "pos": "ST",
+   "id": "p46",
+   "price": null
+  },
+  {
+   "name": "مارك ادوارد",
+   "team": "bayern",
+   "pos": "GK",
+   "id": "p47",
+   "price": null
+  },
+  {
+   "name": "Abanoub Amir",
+   "team": "bayern",
+   "pos": "CB",
+   "id": "p48",
+   "price": null
+  },
+  {
+   "name": "Kevin Saweres",
+   "team": "bayern",
+   "pos": "CB",
+   "id": "p49",
+   "price": null
+  },
+  {
+   "name": "جورج ماجد سمير فكرة",
+   "team": "bayern",
+   "pos": "CB",
+   "id": "p50",
+   "price": null
+  },
+  {
+   "name": "جورج ماركو",
+   "team": "bayern",
+   "pos": "CB",
+   "id": "p51",
+   "price": null
+  },
+  {
+   "name": "John Hany",
+   "team": "bayern",
+   "pos": "CM",
+   "id": "p52",
+   "price": null
+  },
+  {
+   "name": "Philopateer George",
+   "team": "bayern",
+   "pos": "CM",
+   "id": "p53",
+   "price": null
+  },
+  {
+   "name": "Abanoub George",
+   "team": "bayern",
+   "pos": "ST",
+   "id": "p54",
+   "price": null
+  },
+  {
+   "name": "Mafdy adel yousry",
+   "team": "bayern",
+   "pos": "ST",
+   "id": "p55",
+   "price": null
+  }
+ ],
+ "matches": [
+  {
+   "id": "g1",
+   "kickoff": "2026-11-28T19:00:00.000Z",
+   "home": "barca",
+   "away": "psg",
+   "label": ""
+  },
+  {
+   "id": "g2",
+   "kickoff": "2026-11-28T19:40:00.000Z",
+   "home": "city",
+   "away": "real",
+   "label": ""
+  },
+  {
+   "id": "g3",
+   "kickoff": "2026-11-28T20:20:00.000Z",
+   "home": "bayern",
+   "away": "liverpool",
+   "label": ""
+  },
+  {
+   "id": "g4",
+   "kickoff": "2026-12-01T19:00:00.000Z",
+   "home": "liverpool",
+   "away": "real",
+   "label": ""
+  },
+  {
+   "id": "g5",
+   "kickoff": "2026-12-01T19:40:00.000Z",
+   "home": "barca",
+   "away": "bayern",
+   "label": ""
+  },
+  {
+   "id": "g6",
+   "kickoff": "2026-12-01T20:20:00.000Z",
+   "home": "city",
+   "away": "psg",
+   "label": ""
+  },
+  {
+   "id": "g7",
+   "kickoff": "2026-12-02T19:00:00.000Z",
+   "home": "bayern",
+   "away": "city",
+   "label": ""
+  },
+  {
+   "id": "g8",
+   "kickoff": "2026-12-02T19:40:00.000Z",
+   "home": "psg",
+   "away": "real",
+   "label": ""
+  },
+  {
+   "id": "g9",
+   "kickoff": "2026-12-02T20:20:00.000Z",
+   "home": "barca",
+   "away": "liverpool",
+   "label": ""
+  },
+  {
+   "id": "g10",
+   "kickoff": "2026-12-05T19:00:00.000Z",
+   "home": "barca",
+   "away": "real",
+   "label": ""
+  },
+  {
+   "id": "g11",
+   "kickoff": "2026-12-05T19:40:00.000Z",
+   "home": "city",
+   "away": "liverpool",
+   "label": ""
+  },
+  {
+   "id": "g12",
+   "kickoff": "2026-12-05T20:20:00.000Z",
+   "home": "bayern",
+   "away": "psg",
+   "label": ""
+  },
+  {
+   "id": "g13",
+   "kickoff": "2026-12-08T19:00:00.000Z",
+   "home": "liverpool",
+   "away": "psg",
+   "label": ""
+  },
+  {
+   "id": "g14",
+   "kickoff": "2026-12-08T19:40:00.000Z",
+   "home": "bayern",
+   "away": "real",
+   "label": ""
+  },
+  {
+   "id": "g15",
+   "kickoff": "2026-12-08T20:20:00.000Z",
+   "home": "barca",
+   "away": "city",
+   "label": ""
+  },
+  {
+   "id": "sf1",
+   "kickoff": "2026-12-09T19:00:00.000Z",
+   "home": "",
+   "away": "",
+   "label": "Semi-final 1 (1st v 4th in group)"
+  },
+  {
+   "id": "sf2",
+   "kickoff": "2026-12-09T19:40:00.000Z",
+   "home": "",
+   "away": "",
+   "label": "Semi-final 2 (2nd v 3rd in group)"
+  },
+  {
+   "id": "third",
+   "kickoff": "2026-12-12T19:00:00.000Z",
+   "home": "",
+   "away": "",
+   "label": "3rd-place match (losers of SF1 v SF2)"
+  },
+  {
+   "id": "final",
+   "kickoff": "2026-12-12T19:40:00.000Z",
+   "home": "",
+   "away": "",
+   "label": "Final (winner SF1 v winner SF2)"
+  }
+ ],
+ "rounds": [
+  {
+   "id": "r1",
+   "name": "Matchday 1",
+   "deadline": "2026-11-28T18:30:00.000Z",
+   "matches": [
+    "g1",
+    "g2",
+    "g3"
+   ]
+  },
+  {
+   "id": "r2",
+   "name": "Matchday 2",
+   "deadline": "2026-12-01T18:30:00.000Z",
+   "matches": [
+    "g4",
+    "g5",
+    "g6"
+   ]
+  },
+  {
+   "id": "r3",
+   "name": "Matchday 3",
+   "deadline": "2026-12-02T18:30:00.000Z",
+   "matches": [
+    "g7",
+    "g8",
+    "g9"
+   ]
+  },
+  {
+   "id": "r4",
+   "name": "Matchday 4",
+   "deadline": "2026-12-05T18:30:00.000Z",
+   "matches": [
+    "g10",
+    "g11",
+    "g12"
+   ]
+  },
+  {
+   "id": "r5",
+   "name": "Matchday 5",
+   "deadline": "2026-12-08T18:30:00.000Z",
+   "matches": [
+    "g13",
+    "g14",
+    "g15"
+   ]
+  },
+  {
+   "id": "r6",
+   "name": "Matchday 6",
+   "deadline": "2026-12-09T18:30:00.000Z",
+   "matches": [
+    "sf1",
+    "sf2"
+   ]
+  },
+  {
+   "id": "r7",
+   "name": "Matchday 7",
+   "deadline": "2026-12-12T18:30:00.000Z",
+   "matches": [
+    "third",
+    "final"
+   ]
+  }
+ ],
+ "results": {
+  "g1": {
+   "hs": 8,
+   "as": 8,
+   "hp": 0,
+   "ap": 2
+  },
+  "g2": {
+   "hs": 4,
+   "as": 3
+  },
+  "g3": {
+   "hs": 1,
+   "as": 0
+  }
+ },
+ "stats": {
+  "g1": [
+   {
+    "p": "p01",
+    "yc": 2,
+    "rc": 1
+   },
+   {
+    "p": "p02"
+   },
+   {
+    "p": "p04"
+   },
+   {
+    "p": "p05"
+   },
+   {
+    "p": "p06",
+    "g": 3,
+    "a": 1
+   },
+   {
+    "p": "p07",
+    "g": 3,
+    "a": 3
+   },
+   {
+    "p": "p08",
+    "g": 2,
+    "a": 1
+   },
+   {
+    "p": "p09"
+   },
+   {
+    "p": "p28"
+   },
+   {
+    "p": "p30"
+   },
+   {
+    "p": "p32"
+   },
+   {
+    "p": "p34",
+    "g": 4,
+    "a": 2,
+    "yc": 1,
+    "mvp": true
+   },
+   {
+    "p": "p36",
+    "g": 4,
+    "a": 3
+   }
+  ],
+  "g2": [
+   {
+    "p": "p11"
+   },
+   {
+    "p": "p12"
+   },
+   {
+    "p": "p13",
+    "g": 1
+   },
+   {
+    "p": "p15",
+    "g": 1
+   },
+   {
+    "p": "p16",
+    "g": 1,
+    "a": 1
+   },
+   {
+    "p": "p17"
+   },
+   {
+    "p": "p19"
+   },
+   {
+    "p": "p22"
+   },
+   {
+    "p": "p23"
+   },
+   {
+    "p": "p24",
+    "g": 2
+   },
+   {
+    "p": "p25",
+    "g": 1,
+    "a": 1
+   },
+   {
+    "p": "p26",
+    "g": 1
+   },
+   {
+    "p": "p27",
+    "a": 2
+   }
+  ],
+  "g3": [
+   {
+    "p": "p38"
+   },
+   {
+    "p": "p56"
+   },
+   {
+    "p": "p40"
+   },
+   {
+    "p": "p42"
+   },
+   {
+    "p": "p43"
+   },
+   {
+    "p": "p45"
+   },
+   {
+    "p": "p46"
+   },
+   {
+    "p": "p47"
+   },
+   {
+    "p": "p48"
+   },
+   {
+    "p": "p49"
+   },
+   {
+    "p": "p50"
+   },
+   {
+    "p": "p51"
+   },
+   {
+    "p": "p52"
+   },
+   {
+    "p": "p53"
+   },
+   {
+    "p": "p55",
+    "g": 1
+   }
+  ]
+ },
+ "pts": {
+  "play": 1,
+  "goal": 4,
+  "gkGoal": 6,
+  "assist": 3,
+  "mvp": 3,
+  "cs": 4,
+  "og": -2,
+  "yc": -1,
+  "rc": -3
+ },
+ "arp": {
+  "start": 5000,
+  "perPoint": 200,
+  "floor": 3000,
+  "budget": 30000
+ },
+ "rules": {
+  "freeTransfers": 1,
+  "hitCost": 4,
+  "maxPerTeam": 2
+ }
+}

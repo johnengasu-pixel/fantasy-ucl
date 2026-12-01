@@ -1,0 +1,45 @@
+# Champions Fantasy (دورة ابطال اوروبا)
+
+FPL-style fantasy game. Static pages in `public/` plus a few serverless functions in `api/`. No npm dependencies.
+
+## What's inside
+| Path | What it does |
+|---|---|
+| `public/index.html` | Public site: Join, My team (transfers), Leaderboard, Fixtures, Players, Rules |
+| `public/admin.html` | Admin panel at `/admin` |
+| `api/data.js` | Game data with live points and prices |
+| `api/register.js` | New manager sign-up (with password) |
+| `api/user.js` | Manager login / logout / save squad / change password |
+| `api/leaderboard.js` | Ranking table |
+| `api/admin.js` | Everything the admin panel does |
+| `api/_lib.js` | Database, scoring engine, sessions |
+| `data/seed.json` | Starting data, used until the admin saves something |
+
+## Setup on Vercel (one time)
+1. **Push this folder to your GitHub repo.** Vercel redeploys automatically on every push.
+   Project settings: Framework **Other**, Output Directory **public**.
+2. **Database:** Vercel dashboard → your project → **Storage** → **Upstash Redis** (Marketplace) → Create → **Connect to project**.
+   It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
+3. **Admin password:** Project → **Settings → Environment Variables**, add:
+   - `ADMIN_PASSWORD`: your admin login password (long and unique)
+   - `ADMIN_SECRET`: a random string of 40+ characters (it signs logins for both admins and managers)
+4. **Redeploy:** Deployments → ⋯ → Redeploy, so the new variables take effect.
+5. Open `https://<your-site>/admin`. If you see a yellow "Database not connected" bar, step 2 didn't take effect yet.
+
+## Admin panel (`/admin`)
+- **Results**: enter the score, tick who played, add goals, assists, own goals, cards and MVP. Points, prices and the leaderboard update immediately.
+- **Deadlines**: gameweeks, their deadline, and which matches belong to each. "Auto deadline" sets each one N minutes before its first kick-off.
+- **Fixtures & teams**: add or edit matches (set knockout teams once known), add teams and colours.
+- **Players & prices**: edit names, teams and positions, add players, and set a fixed price override (leave it empty for the automatic price).
+- **Managers**: see everyone with their points, export CSV, delete, and **Login code** (a new password for a manager who forgot theirs, or who registered before passwords existed).
+- **Settings**: points per action, budget, price formula, free transfers, hit cost, max players per team.
+
+## Game rules (FPL-style)
+- Squad: 1 GK, 2 CB, 2 CM, 1 ST, max 2 per team, captain scores ×2.
+- Your squad at a gameweek's deadline scores for that gameweek's matches. Changes after a deadline count for the next one.
+- Transfers: unlimited before your first deadline, then N free per gameweek (default 1), −4 points for each extra. Captain changes are free.
+- Prices: start + points × per-point (minimum floor), or the admin's override. Managers sell and buy at the current price; the bank holds the leftover money.
+- Clean sheet goes to the GK and CBs of a team that concedes 0.
+
+## Data in Redis
+`game` (all game data as one JSON) · `user:<id>` · `users` (set of ids) · `email:<email>` / `phone:<phone>` (uniqueness).

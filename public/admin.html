@@ -1,0 +1,247 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Admin · Champions Fantasy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=Cairo:wght@600;700;800&display=swap">
+<style>
+:root{--bg:#f3f5fa;--card:#ffffff;--sunk:#e9edf5;--line:#d9dfea;--ink:#0f1a33;--mut:#56627d;--accent:#1f4fd1;--accent-ink:#fff;--bad:#bf3434;--ok:#17804f;--gold:#a87a06;--gold-soft:#fbf1d6;
+--f-display:"Barlow Condensed","Cairo","Arial Narrow",system-ui,sans-serif;--f-body:"Inter","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1024;--card:#111a34;--sunk:#0d1530;--line:#243052;--ink:#e7ecf7;--mut:#9aa6c3;--accent:#7097ff;--accent-ink:#0a1024;--bad:#ff8080;--ok:#45c98f;--gold:#e6b84a;--gold-soft:#2d2610;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body)}
+.box{max-width:1100px;margin:16px auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+h1,h2{margin:0 0 10px;font-family:var(--f-display);font-weight:600;letter-spacing:.02em;text-transform:uppercase}h1{font-size:22px}h2{font-size:19px}
+.sub{color:var(--mut);font-size:13px;margin:-4px 0 12px}
+input,select{padding:7px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;min-width:0}
+input[type=number]{width:70px}input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--accent)}
+button{font:inherit;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+button.g{background:transparent;color:var(--accent)}button.d{background:transparent;color:var(--bad);border-color:var(--bad)}button.s{padding:4px 10px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.top .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top b{font-family:var(--f-display);font-size:18px;text-transform:uppercase;letter-spacing:.04em;margin-right:auto}
+.tabs{display:flex;gap:2px;overflow-x:auto;max-width:1100px;margin:0 auto;padding:0 16px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mut);font-family:var(--f-display);font-size:16px;letter-spacing:.04em;text-transform:uppercase;padding:10px 10px 7px;white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.w{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:center}
+.sc{font-family:var(--f-display);font-size:20px;font-weight:700;white-space:nowrap}
+.mut{color:var(--mut);font-size:12px}
+.err{color:var(--bad);min-height:20px;font-size:13px;font-weight:500}.ok{color:var(--ok)}
+.hide,[hidden]{display:none!important}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:8px;font-weight:600;z-index:20;max-width:90vw}
+.toast.bad{background:var(--bad);color:#fff}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.score{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.score input{width:64px;font-size:22px;font-family:var(--f-display);text-align:center}
+.cols{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.grid label{display:grid;gap:3px;font-size:12px;color:var(--mut)}.grid input{width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 12px}.chk label{display:flex;gap:4px;align-items:center;font-size:13px;white-space:nowrap}
+.banner{background:var(--gold-soft);border:1px solid var(--gold);border-radius:8px;padding:10px 12px;margin:12px auto;max-width:1100px}
+tr.played td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+</style></head><body>
+<div class="box" id="lg" style="max-width:380px;margin-top:60px"><h1>Admin login</h1>
+<input id="pw" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;margin:8px 0">
+<div class="err" id="e"></div><button id="in">Log in</button></div>
+
+<div id="ad" class="hide">
+<div class="top"><div class="in"><b>Fantasy admin</b><a href="/" target="_blank" class="mut">Open site ↗</a><button id="out" class="d s">Log out</button></div>
+<nav class="tabs" id="tabs"></nav></div>
+<div class="banner hide" id="nodb"><b>Database not connected.</b> Changes are kept only in temporary memory and will be lost. In Vercel → Storage, connect <b>Upstash Redis</b> to this project, then redeploy.</div>
+
+<section class="box" data-p="results">
+ <h2>Match results &amp; player points</h2><p class="sub">Pick a match, enter the score, tick who played and fill in goals, assists and cards. Points, prices and the leaderboard update straight away.</p>
+ <div class="w"><table id="rt"></table></div>
+</section>
+<section class="box hide" id="ed">
+ <div class="bar"><h2 id="edT"></h2><button class="g s" id="edX">✕ Close</button></div>
+ <div class="score"><span id="edH"></span><input id="hs" type="number" min="0" aria-label="Home goals"> – <input id="as" type="number" min="0" aria-label="Away goals"><span id="edA"></span>
+  <span class="mut">Penalties (knockouts only):</span><input id="hp" type="number" min="0" style="width:56px;font-size:15px" aria-label="Home pens"> – <input id="ap" type="number" min="0" style="width:56px;font-size:15px" aria-label="Away pens"></div>
+ <div class="cols" id="edC"></div>
+ <div class="err" id="edE"></div>
+ <div class="bar" style="justify-content:flex-start"><button id="edS">Save result</button><button class="d" id="edD">Clear result</button></div>
+</section>
+
+<section class="box hide" data-p="rounds">
+ <h2>Gameweeks &amp; deadlines</h2><p class="sub">Managers can change their squad until a gameweek's deadline. After it, their squad is locked for that gameweek's matches and any changes count for the next one. Times are in your local time.</p>
+ <div class="w"><table id="rd"></table></div>
+ <div class="bar" style="margin-top:12px;justify-content:flex-start"><button class="g" id="rdAdd">+ Add gameweek</button><button id="rdS">Save gameweeks</button>
+ <label class="mut">Auto deadline: <input id="rdMin" type="number" value="30" min="0" style="width:60px"> min before first kickoff <button class="g s" id="rdAuto">Apply to all</button></label></div>
+ <div class="err" id="rdE"></div>
+</section>
+
+<section class="box hide" data-p="fixtures">
+ <h2>Fixtures</h2><p class="sub">Leave the teams empty for knockout games until you know who's playing (use the label, e.g. "Semi-final 1").</p>
+ <div class="w"><table id="fx"></table></div>
+ <div class="bar" style="margin-top:12px;justify-content:flex-start"><button class="g" id="fxAdd">+ Add match</button><button id="fxS">Save fixtures</button></div>
+ <div class="err" id="fxE"></div>
+</section>
+<section class="box hide" data-p="fixtures">
+ <h2>Teams</h2>
+ <div class="w"><table id="tm"></table></div>
+ <div class="bar" style="margin-top:12px;justify-content:flex-start"><button class="g" id="tmAdd">+ Add team</button><button id="tmS">Save teams</button></div>
+ <div class="err" id="tmE"></div>
+</section>
+
+<section class="box hide" data-p="players">
+ <div class="bar"><div><h2>Players &amp; prices</h2><p class="sub" style="margin:0">Leave “Price override” empty to use the automatic price (moves with points). Type a number to fix the price.</p></div>
+ <input id="plQ" placeholder="Search…" style="width:180px"></div>
+ <div class="w"><table id="pl"></table></div>
+ <div class="bar" style="margin-top:12px;justify-content:flex-start"><button class="g" id="plAdd">+ Add player</button><button id="plS">Save players</button></div>
+ <div class="err" id="plE"></div>
+</section>
+
+<section class="box hide" data-p="users">
+ <div class="bar"><h2 id="cnt">Managers</h2><div><input id="uQ" placeholder="Search…" style="width:180px"> <button id="csv" class="g">Export CSV</button></div></div>
+ <p class="sub">“Login code” gives a manager a new password (use it for people who forgot theirs, or who registered before passwords existed). Send it to them privately.</p>
+ <div class="w"><table id="ut"></table></div>
+</section>
+
+<section class="box hide" data-p="settings">
+ <h2>League</h2><div class="grid"><label>League name<input id="sName"></label></div>
+ <h2 style="margin-top:18px">Points</h2><div class="grid" id="sPts"></div>
+ <h2 style="margin-top:18px">Money (ARP)</h2><div class="grid" id="sArp"></div>
+ <h2 style="margin-top:18px">Transfers</h2><div class="grid" id="sRules"></div>
+ <p class="mut">Before the first gameweek deadline (and for a manager's first gameweek) transfers are unlimited and free, like FPL.</p>
+ <div class="err" id="sE"></div><button id="sS">Save settings</button>
+ <h2 style="margin-top:28px;color:var(--bad)">Danger zone</h2>
+ <p class="sub">Restore all game data (teams, players, fixtures, results, deadlines, settings) to the original file. Managers are kept.</p>
+ <button class="d" id="reset">Reset game data…</button>
+</section>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x.startsWith('on'))e[x]=v;else if(v===true)e.setAttribute(x,'');else if(v!==false&&v!=null)e.setAttribute(x,v)}k.flat().forEach(c=>c!=null&&e.append(c));return e};
+const api=(a,body)=>fetch('/api/admin?action='+a,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Error '+r.status);return j});
+const fmt=n=>Number(n).toLocaleString('en-US');
+const toLocal=iso=>{if(!iso)return'';const d=new Date(iso);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const fromLocal=v=>v?new Date(v).toISOString():'';
+const when=iso=>iso?new Date(iso).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
+function toast(t,bad){const d=el('div',{class:'toast'+(bad?' bad':'')},t);document.body.append(d);setTimeout(()=>d.remove(),bad?5000:2200)}
+let G,T={},P={},U=[],tab='results';
+const tname=id=>T[id]?.name||'';
+const mname=m=>m.home&&m.away?`${tname(m.home)} v ${tname(m.away)}`:(m.label||'TBD');
+const TABS=[['results','Results'],['rounds','Deadlines'],['fixtures','Fixtures & teams'],['players','Players & prices'],['users','Managers'],['settings','Settings']];
+TABS.forEach(([k,l])=>$('#tabs').append(el('button',{class:'tab','data-t':k,onclick:()=>show(k)},l)));
+function show(k){tab=k;$$('[data-p]').forEach(s=>s.classList.toggle('hide',s.dataset.p!==k));$$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===k));if(k!=='results')$('#ed').classList.add('hide');if(k==='users')loadUsers();history.replaceState(null,'','#'+k)}
+async function load(){G=await api('game');T=Object.fromEntries(G.teams.map(t=>[t.id,t]));P=Object.fromEntries(G.players.map(p=>[p.id,p]));
+ $('#lg').classList.add('hide');$('#ad').classList.remove('hide');$('#nodb').classList.toggle('hide',G.db);
+ drawResults();drawRounds();drawFixtures();drawTeams();drawPlayers();drawSettings()}
+async function reload(msg){await load();if(msg)toast(msg)}
+async function run(btn,errEl,fn,msg){btn.disabled=true;errEl.textContent='';try{await fn();await reload(msg)}catch(e){errEl.textContent=e.message;toast(e.message,true)}finally{btn.disabled=false}}
+const tsel=(v,blank)=>el('select',{},blank?el('option',{value:''},blank):null,G.teams.map(t=>el('option',{value:t.id,selected:t.id===v},t.name)));
+
+/* ---------- results ---------- */
+function drawResults(){const t=$('#rt');t.replaceChildren(el('tr',{},el('th',{},'Kick-off'),el('th',{},'Gameweek'),el('th',{},'Match'),el('th',{class:'n'},'Score'),el('th',{})));
+ const rof=id=>G.rounds.find(r=>r.matches.includes(id));
+ G.matches.forEach(m=>{const r=G.results[m.id];
+  t.append(el('tr',{},el('td',{},when(m.kickoff)),el('td',{class:'mut'},rof(m.id)?.name||'—'),el('td',{},mname(m)),
+   el('td',{class:'n sc'},r?`${r.hs} – ${r.as}${r.hp!=null?` (${r.hp}–${r.ap} p)`:''}`:'—'),
+   el('td',{},el('button',{class:(r?'g ':'')+'s',disabled:!(m.home&&m.away),title:m.home&&m.away?'':'Set teams in Fixtures first',onclick:()=>openEditor(m)},r?'Edit':'Enter result'))))})}
+let cur=null;
+function openEditor(m){cur=m;const r=G.results[m.id]||{},st=Object.fromEntries((G.stats[m.id]||[]).map(s=>[s.p,s]));
+ $('#edT').textContent=`${mname(m)} · ${when(m.kickoff)}`;$('#edH').textContent=tname(m.home);$('#edA').textContent=tname(m.away);
+ ['hs','as','hp','ap'].forEach(k=>$('#'+k).value=r[k]??'');$('#edE').textContent='';
+ const C=$('#edC');C.replaceChildren();
+ [m.home,m.away].forEach(team=>{const tb=el('table',{});
+  tb.append(el('tr',{},el('th',{},el('span',{class:'dot',style:`background:${T[team].c}`}),tname(team)),el('th',{class:'n'},'Played'),el('th',{class:'n'},'G'),el('th',{class:'n'},'A'),el('th',{class:'n'},'OG'),el('th',{class:'n'},'YC'),el('th',{class:'n'},'RC'),el('th',{class:'n'},'MVP')));
+  G.players.filter(p=>p.team===team).sort((a,b)=>['GK','CB','CM','ST'].indexOf(a.pos)-['GK','CB','CM','ST'].indexOf(b.pos)).forEach(p=>{const s=st[p.id];
+   const num=k=>el('td',{class:'n'},el('input',{type:'number',min:0,value:s?.[k]||'',style:'width:48px','data-k':k,oninput:e=>{if(e.target.value>0)tr.querySelector('[data-k=pl]').checked=true;mark()}}));
+   const tr=el('tr',{'data-p':p.id},el('td',{},p.name,' ',el('span',{class:'mut'},p.pos)),
+    el('td',{class:'n'},el('input',{type:'checkbox','data-k':'pl',checked:!!s,onchange:mark})),num('g'),num('a'),num('og'),num('yc'),num('rc'),
+    el('td',{class:'n'},el('input',{type:'radio',name:'mvp','data-k':'mvp',checked:!!s?.mvp,onchange:()=>{tr.querySelector('[data-k=pl]').checked=true;mark()}})));
+   function mark(){tr.classList.toggle('played',tr.querySelector('[data-k=pl]').checked)}mark();tb.append(tr)});
+  C.append(el('div',{class:'w'},tb))});
+ $('#ed').classList.remove('hide');$('#ed').scrollIntoView({behavior:'smooth'})}
+$('#edX').onclick=()=>$('#ed').classList.add('hide');
+$('#edS').onclick=()=>{if($('#hs').value===''||$('#as').value==='')return $('#edE').textContent='Enter the score.';
+ const stats=$$('#edC tr[data-p]').filter(tr=>tr.querySelector('[data-k=pl]').checked).map(tr=>{const o={p:tr.dataset.p};['g','a','og','yc','rc'].forEach(k=>o[k]=+tr.querySelector(`[data-k=${k}]`).value||0);o.mvp=tr.querySelector('[data-k=mvp]').checked;return o});
+ if(!stats.length&&!confirm('No players ticked as played — save anyway?'))return;
+ run($('#edS'),$('#edE'),()=>api('result',{mid:cur.id,result:{hs:$('#hs').value,as:$('#as').value,hp:$('#hp').value,ap:$('#ap').value},stats}),'Result saved').then(()=>$('#ed').classList.add('hide'))};
+$('#edD').onclick=()=>{if(confirm('Remove the score and all player stats for this match?'))run($('#edD'),$('#edE'),()=>api('result',{mid:cur.id,result:null}),'Result cleared').then(()=>$('#ed').classList.add('hide'))};
+
+/* ---------- rounds ---------- */
+let R=[];
+function drawRounds(){R=G.rounds.map(r=>({...r,matches:[...r.matches]}));renderRounds()}
+function renderRounds(){const t=$('#rd');t.replaceChildren(el('tr',{},el('th',{},'Name'),el('th',{},'Deadline'),el('th',{},'Matches in this gameweek'),el('th',{})));
+ const now=Date.now();
+ R.forEach((r,i)=>{const taken=new Set(R.filter(x=>x!==r).flatMap(x=>x.matches));
+  t.append(el('tr',{},el('td',{},el('input',{value:r.name,style:'width:130px',oninput:e=>r.name=e.target.value})),
+   el('td',{},el('input',{type:'datetime-local',value:toLocal(r.deadline),oninput:e=>r.deadline=fromLocal(e.target.value)}),el('div',{class:'mut'},r.deadline&&Date.parse(r.deadline)<=now?'🔒 locked':'open')),
+   el('td',{},el('div',{class:'chk'},G.matches.filter(m=>!taken.has(m.id)).map(m=>el('label',{},el('input',{type:'checkbox',checked:r.matches.includes(m.id),onchange:e=>{r.matches=e.target.checked?[...r.matches,m.id]:r.matches.filter(x=>x!==m.id);renderRounds()}}),`${mname(m)} `,el('span',{class:'mut'},when(m.kickoff)))))),
+   el('td',{},el('button',{class:'d s',onclick:()=>{R.splice(i,1);renderRounds()}},'Remove'))))})}
+$('#rdAdd').onclick=()=>{R.push({id:'',name:'Matchday '+(R.length+1),deadline:'',matches:[]});renderRounds()};
+$('#rdAuto').onclick=()=>{const k=+$('#rdMin').value||0;R.forEach(r=>{const ts=r.matches.map(id=>Date.parse(G.matches.find(m=>m.id===id)?.kickoff)).filter(Number.isFinite);if(ts.length)r.deadline=new Date(Math.min(...ts)-k*6e4).toISOString()});renderRounds();toast('Deadlines filled — press Save to keep them')};
+$('#rdS').onclick=()=>run($('#rdS'),$('#rdE'),()=>api('save',{section:'rounds',value:R}),'Gameweeks saved');
+
+/* ---------- fixtures & teams ---------- */
+let F=[],TM=[];
+function drawFixtures(){F=G.matches.map(m=>({...m}));renderFixtures()}
+function renderFixtures(){const t=$('#fx');t.replaceChildren(el('tr',{},el('th',{},'Kick-off'),el('th',{},'Home'),el('th',{},'Away'),el('th',{},'Label (optional)'),el('th',{class:'n'},'Result'),el('th',{})));
+ F.forEach((m,i)=>{const h=tsel(m.home,'— TBD —'),a=tsel(m.away,'— TBD —');h.onchange=e=>m.home=e.target.value;a.onchange=e=>m.away=e.target.value;
+  t.append(el('tr',{},el('td',{},el('input',{type:'datetime-local',value:toLocal(m.kickoff),oninput:e=>m.kickoff=fromLocal(e.target.value)})),el('td',{},h),el('td',{},a),
+   el('td',{},el('input',{value:m.label||'',placeholder:'e.g. Final',style:'width:170px',oninput:e=>m.label=e.target.value})),
+   el('td',{class:'n'},G.results[m.id]?'✓':''),
+   el('td',{},el('button',{class:'d s',onclick:()=>{if(G.results[m.id]&&!confirm('This match has a result. Delete it and its stats?'))return;F.splice(i,1);renderFixtures()}},'Delete'))))})}
+$('#fxAdd').onclick=()=>{F.push({id:'',kickoff:'',home:'',away:'',label:''});renderFixtures()};
+$('#fxS').onclick=()=>run($('#fxS'),$('#fxE'),()=>api('save',{section:'matches',value:F}),'Fixtures saved');
+function drawTeams(){TM=G.teams.map(t=>({...t}));renderTeams()}
+function renderTeams(){const t=$('#tm');t.replaceChildren(el('tr',{},el('th',{},'Colour'),el('th',{},'Name'),el('th',{class:'n'},'Players'),el('th',{})));
+ TM.forEach((x,i)=>t.append(el('tr',{},el('td',{},el('input',{type:'color',value:x.c,oninput:e=>x.c=e.target.value,style:'width:46px;padding:2px'})),
+  el('td',{},el('input',{value:x.name,oninput:e=>x.name=e.target.value})),el('td',{class:'n'},G.players.filter(p=>p.team===x.id).length),
+  el('td',{},el('button',{class:'d s',onclick:()=>{TM.splice(i,1);renderTeams()}},'Delete')))))}
+$('#tmAdd').onclick=()=>{TM.push({id:'',name:'',c:'#3366cc'});renderTeams()};
+$('#tmS').onclick=()=>run($('#tmS'),$('#tmE'),()=>api('save',{section:'teams',value:TM}),'Teams saved');
+
+/* ---------- players ---------- */
+let PL=[];
+function drawPlayers(){PL=G.players.map(p=>({...p}));renderPlayers()}
+function renderPlayers(){const q=$('#plQ').value.trim().toLowerCase(),t=$('#pl');
+ t.replaceChildren(el('tr',{},el('th',{},'Name'),el('th',{},'Team'),el('th',{},'Pos'),el('th',{class:'n'},'Points'),el('th',{class:'n'},'Auto price'),el('th',{},'Price override'),el('th',{class:'n'},'Live price'),el('th',{})));
+ PL.forEach((p,i)=>{if(q&&!p.name.toLowerCase().includes(q)&&!tname(p.team).toLowerCase().includes(q))return;
+  const ts=tsel(p.team);ts.onchange=e=>p.team=e.target.value;
+  const ps=el('select',{onchange:e=>p.pos=e.target.value},['GK','CB','CM','ST'].map(x=>el('option',{selected:x===p.pos},x)));
+  t.append(el('tr',{},el('td',{},el('input',{value:p.name,style:'width:190px',oninput:e=>p.name=e.target.value})),el('td',{},ts),el('td',{},ps),
+   el('td',{class:'n'},p.pts??'–'),el('td',{class:'n mut'},p.auto!=null?fmt(p.auto):'–'),
+   el('td',{},el('input',{type:'number',min:1,step:100,value:p.price??'',placeholder:'auto',style:'width:100px',oninput:e=>p.price=e.target.value===''?null:+e.target.value})),
+   el('td',{class:'n'},el('b',{},p.live!=null?fmt(p.live):'–')),
+   el('td',{},el('button',{class:'d s',onclick:()=>{if(confirm('Delete '+(p.name||'this player')+'?')){PL.splice(i,1);renderPlayers()}}},'Delete'))))})}
+$('#plQ').oninput=renderPlayers;
+$('#plAdd').onclick=()=>{$('#plQ').value='';PL.push({id:'',name:'',team:G.teams[0]?.id,pos:'CM',price:null});renderPlayers();$('#pl').lastChild.querySelector('input').focus()};
+$('#plS').onclick=()=>run($('#plS'),$('#plE'),()=>api('save',{section:'players',value:PL.map(({id,name,team,pos,price})=>({id,name,team,pos,price}))}),'Players saved');
+
+/* ---------- users ---------- */
+const nm=id=>P[id]?.name||id;
+async function loadUsers(){try{U=(await api('users')).users;drawUsers()}catch(e){toast(e.message,true)}}
+function drawUsers(){const q=$('#uQ').value.trim().toLowerCase();$('#cnt').textContent=`Managers (${U.length})`;const t=$('#ut');
+ t.replaceChildren(el('tr',{},el('th',{},'#'),el('th',{},'Name'),el('th',{class:'n'},'Points'),el('th',{},'Email'),el('th',{},'Phone'),el('th',{},'Current squad'),el('th',{},'Joined'),el('th',{})));
+ U.forEach((u,i)=>{if(q&&![u.name,u.email,u.phone].join(' ').toLowerCase().includes(q))return;
+  t.append(el('tr',{},el('td',{class:'mut'},i+1),el('td',{},u.name,u.hasPw?'':el('div',{class:'mut',style:'color:var(--bad)'},'no password')),el('td',{class:'n'},el('b',{},u.total)),el('td',{},u.email),el('td',{},u.phone),
+   el('td',{style:'font-size:12px;max-width:320px'},[u.gk,...u.out].map(id=>nm(id)+(id===u.cap?' (C)':'')).join(', ')),
+   el('td',{class:'mut'},new Date(u.at).toLocaleDateString('en-GB')),
+   el('td',{style:'white-space:nowrap'},el('button',{class:'g s',onclick:async()=>{if(!confirm(`Create a new login code for ${u.name}? Their old password will stop working.`))return;try{const{code}=await api('resetpw',{id:u.id});u.hasPw=true;drawUsers();prompt(`Login code for ${u.name} (${u.email}) — send it to them:`,code)}catch(e){toast(e.message,true)}}},'Login code'),' ',
+    el('button',{class:'d s',onclick:async()=>{if(confirm('Delete '+u.name+'? This cannot be undone.')){try{await api('delete',{id:u.id});U=U.filter(x=>x.id!==u.id);drawUsers()}catch(e){toast(e.message,true)}}}},'Delete'))))})}
+$('#uQ').oninput=drawUsers;
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(G&&h!==tab&&TABS.some(([k])=>k===h))show(h)});
+$('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';
+ const rows=[['date','name','email','phone','points','gk','outfield','captain'],...U.map(u=>[u.at,u.name,u.email,u.phone,u.total,nm(u.gk),u.out.map(nm).join('; '),nm(u.cap)])];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='managers.csv';a.click()};
+
+/* ---------- settings ---------- */
+const LBL={play:'Played',goal:'Goal (outfield)',gkGoal:'Goal (GK)',assist:'Assist',mvp:'MVP',cs:'Clean sheet (GK & CB)',og:'Own goal',yc:'Yellow card',rc:'Red card',
+ start:'Starting price',perPoint:'Price change per point',floor:'Minimum price',budget:'Manager budget',freeTransfers:'Free transfers per gameweek',hitCost:'Points cost per extra transfer',maxPerTeam:'Max players from one team'};
+function drawSettings(){$('#sName').value=G.name;
+ [['sPts',G.pts],['sArp',G.arp],['sRules',G.rules]].forEach(([id,o])=>{$('#'+id).replaceChildren(...Object.entries(o).map(([k,v])=>el('label',{},LBL[k]||k,el('input',{type:'number',value:v,'data-k':k}))))})}
+const grab=id=>Object.fromEntries($$('#'+id+' input').map(i=>[i.dataset.k,i.value]));
+$('#sS').onclick=()=>run($('#sS'),$('#sE'),()=>api('save',{section:'settings',value:{name:$('#sName').value,pts:grab('sPts'),arp:grab('sArp'),rules:grab('sRules')}}),'Settings saved');
+$('#reset').onclick=async()=>{const c=prompt('This replaces ALL game data with the original file. Type RESET to confirm.');if(c!=='RESET')return;try{await api('reset-game',{confirm:c});await reload('Game data reset')}catch(e){toast(e.message,true)}};
+
+/* ---------- auth ---------- */
+$('#in').onclick=async()=>{try{$('#e').textContent='';await api('login',{password:$('#pw').value});await load();show(tab)}catch(e){$('#e').textContent=e.message}};
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#in').click()};
+$('#out').onclick=async()=>{await api('logout',{});location.reload()};
+tab=TABS.some(([k])=>k===location.hash.slice(1))?location.hash.slice(1):'results';
+api('me').then(load).then(()=>show(tab)).catch(e=>{if(!/Not logged/.test(e.message))$('#e').textContent=e.message});
+</script></body></html>
