@@ -157,97 +157,102 @@ dialog.pd::backdrop{background:rgba(5,10,25,.55)}
 .ko-h{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px}
 .ko-l{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:15px}
 .ko-l.win b{color:var(--ok)}.ko-s{font-family:var(--f-display);font-size:20px;font-weight:700}
+.tab,.card h2,.stat .k,.kv small,.fp-info small,.chip,.eyebrow,.fp-list h3{letter-spacing:0}
+.card h2,.card .sub,.stat .k,.kv small,.fp-info small,.tab,.lede{unicode-bidi:plaintext}
+.stat .k,.kv small{text-align:left}
+@media (max-width:480px){.stat .v{font-size:20px}}
+.card h2{font-family:"Cairo",var(--f-display);font-weight:700}.tab{font-family:"Cairo",var(--f-display);font-size:15px}
 .pin{width:52px;text-align:center;font-family:var(--f-display);font-size:18px;padding:6px}
 .pos{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;background:var(--sunk);color:var(--muted);margin-left:4px}
 </style></head><body>
 <header class="hero"><div class="wrap">
   <div class="eyebrow" id="eb">Fantasy</div>
   <h1>Champions Fantasy</h1>
-  <p class="lede">Build your six, back your captain, chase glory.</p>
+  <p class="lede" dir="rtl" style="text-align:left">كوّن فريقك من ستة لاعبين، اختر الكابتن، وانطلق نحو المجد.</p>
   <div class="stats">
-    <div class="stat"><div class="k" id="hDk">Next deadline</div><div class="v cd" id="hD">–</div></div>
-    <div class="stat"><div class="k">Managers</div><div class="v" id="hU">–</div></div>
-    <div class="stat"><div class="k">Budget</div><div class="v" id="hB">–</div></div>
-    <div class="stat"><div class="k">Matches played</div><div class="v" id="hM">–</div></div>
+    <div class="stat"><div class="k" id="hDk">الموعد النهائي القادم</div><div class="v cd" id="hD">–</div></div>
+    <div class="stat"><div class="k">المشاركون</div><div class="v" id="hU">–</div></div>
+    <div class="stat"><div class="k">الميزانية</div><div class="v" id="hB">–</div></div>
+    <div class="stat"><div class="k">المباريات الملعوبة</div><div class="v" id="hM">–</div></div>
   </div>
 </div></header>
 <nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
-  <button class="tab" role="tab" data-tab="team" id="tabTeam">My team</button>
-  <button class="tab" role="tab" data-tab="join" id="tabJoin">Join</button>
-  <button class="tab" role="tab" data-tab="predict">Predictions</button>
-  <button class="tab" role="tab" data-tab="table">Leaderboard</button>
-  <button class="tab" role="tab" data-tab="fixtures">Fixtures</button>
-  <button class="tab" role="tab" data-tab="standings">Standings</button>
-  <button class="tab" role="tab" data-tab="knockout">Knockout</button>
-  <button class="tab" role="tab" data-tab="players">Players</button>
-  <button class="tab" role="tab" data-tab="scoring">Rules</button>
+  <button class="tab" role="tab" data-tab="join" id="tabJoin">انضم</button>
+  <button class="tab" role="tab" data-tab="team" id="tabTeam">فريقي</button>
+  <button class="tab" role="tab" data-tab="predict">التوقعات</button>
+  <button class="tab" role="tab" data-tab="table">الترتيب</button>
+  <button class="tab" role="tab" data-tab="fixtures">جدول المباريات</button>
+  <button class="tab" role="tab" data-tab="standings">ترتيب المجموعة</button>
+  <button class="tab" role="tab" data-tab="knockout">الأدوار الإقصائية</button>
+  <button class="tab" role="tab" data-tab="players">اللاعبون</button>
+  <button class="tab" role="tab" data-tab="scoring">القواعد</button>
 </div></nav>
 <main class="wrap">
 
 <div class="panel" data-panel="join" hidden>
-<section class="card" id="reg"><h2>1 · Join the league</h2>
-<p class="sub">Choose a username and password, then build your squad. Already registered? Log in from <a href="#team">My team</a>.</p>
+<section class="card" id="reg"><h2>1 · انضم إلى الدوري</h2>
+<p class="sub">اختر اسم مستخدم وكلمة مرور، ثم كوّن فريقك. مسجّل بالفعل؟ سجّل الدخول من <a href="#team">فريقي</a>.</p>
 <div class="grid">
 <label for="n">Username (shown on the leaderboards)<input id="n" autocomplete="username" maxlength="30" placeholder="e.g. Mina Adel"></label>
 <label for="pw">Password<input id="pw" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label>
 </div>
 <div class="msg bad" id="m1"></div>
 <button class="btn" id="next">Continue to squad →</button></section>
-<section class="card hide" id="sq"><h2>2 · Pick your squad</h2><div id="joinPick"></div>
+<section class="card hide" id="sq"><h2>2 · اختر فريقك</h2><div id="joinPick"></div>
 <div class="msg" id="m2"></div>
 <button class="btn" id="go" disabled>Register &amp; save squad</button></section>
 </div>
 
 <div class="panel" data-panel="team" hidden>
-<section class="card hide" id="login"><h2>Log in</h2><p class="sub">Use your username and password. Forgot your password? Ask the admin for a login code.</p>
+<section class="card hide" id="login"><h2>تسجيل الدخول</h2><p class="sub">استخدم اسم المستخدم وكلمة المرور. نسيت كلمة المرور؟ اطلب رمز دخول من المسؤول.</p>
 <div class="grid"><label for="le">Username<input id="le" autocomplete="username"></label><label for="lp">Password<input id="lp" type="password" autocomplete="current-password"></label></div>
 <div class="msg bad" id="lm"></div><div class="row2"><button class="btn" id="lgo">Log in</button><a href="#join">New here? Join the league</a></div></section>
 <div id="mine" class="panel hide">
 <section class="card"><div class="bar"><h2 id="myName"></h2><button class="btn g" id="lout">Log out</button></div>
-<div class="kv"><div><small>Total points</small><b id="kT"></b></div><div><small id="kLk">Last gameweek</small><b id="kL"></b></div><div><small>Team value</small><b id="kV"></b></div><div><small>In the bank</small><b id="kB"></b></div></div>
+<div class="kv"><div><small>مجموع النقاط</small><b id="kT"></b></div><div><small id="kLk">آخر جولة</small><b id="kL"></b></div><div><small>قيمة الفريق</small><b id="kV"></b></div><div><small>في البنك</small><b id="kB"></b></div></div>
 <p class="sub" id="myNext"></p>
 <div id="myPick"></div>
 <div class="msg" id="m3"></div>
 <div class="row2"><button class="btn" id="save" disabled>Save changes</button><button class="btn g" id="undo" disabled>Undo changes</button></div></section>
-<section class="card"><h2>Points by gameweek</h2><div class="tablewrap"><table id="hist"></table></div></section>
-<section class="card"><h2>Change password</h2><div class="grid"><label>Current password<input id="op" type="password" autocomplete="current-password"></label><label>New password<input id="np" type="password" autocomplete="new-password"></label></div>
+<section class="card"><h2>النقاط في كل جولة</h2><div class="tablewrap"><table id="hist"></table></div></section>
+<section class="card"><h2>تغيير كلمة المرور</h2><div class="grid"><label>Current password<input id="op" type="password" autocomplete="current-password"></label><label>New password<input id="np" type="password" autocomplete="new-password"></label></div>
 <div class="msg" id="m4"></div><button class="btn g" id="cpw">Update password</button></section>
 </div>
 </div>
 
 <div class="panel" data-panel="table" hidden>
-<div class="filters" id="lbT" style="margin:0"><button class="chip on" data-b="fantasy">Fantasy</button><button class="chip" data-b="pred">Predictions</button><button class="chip" data-b="value">Team value</button></div>
-<section class="card" id="lbF"><h2>Fantasy leaderboard</h2><p class="sub">Tap a manager to see their squad for the latest locked gameweek.</p><div class="tablewrap"><table class="lb" id="lb"></table></div></section>
-<section class="card hide" id="lbV"><h2>Team value</h2><p class="sub" id="lbVs"></p><div class="tablewrap"><table class="lb" id="lbv"></table></div></section>
-<section class="card hide" id="lbP"><h2>Predictions leaderboard</h2><p class="sub" id="lbPs"></p><div class="tablewrap"><table class="lb" id="lbp"></table></div></section>
+<div class="filters" id="lbT" style="margin:0"><button class="chip on" data-b="fantasy">الفانتازي</button><button class="chip" data-b="pred">التوقعات</button><button class="chip" data-b="value">قيمة الفريق</button></div>
+<section class="card" id="lbF"><h2>ترتيب الفانتازي</h2><p class="sub">اضغط على أي مشارك لرؤية فريقه في آخر جولة مغلقة.</p><div class="tablewrap"><table class="lb" id="lb"></table></div></section>
+<section class="card hide" id="lbV"><h2>قيمة الفريق</h2><p class="sub" id="lbVs"></p><div class="tablewrap"><table class="lb" id="lbv"></table></div></section>
+<section class="card hide" id="lbP"><h2>ترتيب التوقعات</h2><p class="sub" id="lbPs"></p><div class="tablewrap"><table class="lb" id="lbp"></table></div></section>
 </div>
 
 <div class="panel" data-panel="predict" hidden>
-<section class="card hide" id="prLogin"><h2>Match predictions</h2><p class="sub" id="prRule1"></p><p style="margin:0"><a href="#team">Log in</a> or <a href="#join">join the league</a> to predict scores.</p></section>
-<section class="card hide" id="prMine"><h2>Your predictions</h2><p class="sub" id="prRule2"></p>
-<div class="kv"><div><small>Prediction points</small><b id="prP"></b></div><div><small>Exact scores</small><b id="prE"></b></div><div><small>Right winner / draw</small><b id="prR"></b></div></div>
+<section class="card hide" id="prLogin"><h2>توقعات المباريات</h2><p class="sub" id="prRule1"></p><p style="margin:0"><a href="#team">Log in</a> or <a href="#join">join the league</a> to predict scores.</p></section>
+<section class="card hide" id="prMine"><h2>توقعاتك</h2><p class="sub" id="prRule2"></p>
+<div class="kv"><div><small>نقاط التوقعات</small><b id="prP"></b></div><div><small>نتائج صحيحة</small><b id="prE"></b></div><div><small>فائز أو تعادل صحيح</small><b id="prR"></b></div></div>
 <div class="tablewrap"><table id="prOpen"></table></div>
 <div class="msg" id="m5"></div><button class="btn" id="prSave">Save predictions</button>
-<h2 style="margin-top:22px">Played &amp; closed</h2><div class="tablewrap"><table id="prPast"></table></div></section>
-<section class="card"><h2>Everyone's predictions</h2><p class="sub">Picks are shown once a match kicks off.</p>
+<h2 style="margin-top:22px">المباريات المنتهية والمغلقة</h2><div class="tablewrap"><table id="prPast"></table></div></section>
+<section class="card"><h2>توقعات الجميع</h2><p class="sub">تظهر التوقعات بعد بداية المباراة.</p>
 <label style="max-width:360px">Match<select id="prSel" style="font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px"></select></label>
 <div class="tablewrap" style="margin-top:10px"><table id="prAll"></table></div></section>
 </div>
 
 <div class="panel" data-panel="fixtures" hidden>
-<section class="card"><h2>Fixtures &amp; results</h2><div class="tablewrap"><table id="fx"></table></div></section>
+<section class="card"><h2>جدول المباريات والنتائج</h2><div class="tablewrap"><table id="fx"></table></div></section>
 </div>
 
 <div class="panel" data-panel="standings" hidden>
-<section class="card"><h2>Group standings</h2><p class="sub" id="stS"></p><div class="tablewrap"><table class="st" id="st"></table></div></section>
+<section class="card"><h2>ترتيب المجموعة</h2><p class="sub" id="stS"></p><div class="tablewrap"><table class="st" id="st"></table></div></section>
 </div>
 
 <div class="panel" data-panel="knockout" hidden>
-<section class="card"><h2>Knockout rounds</h2><p class="sub">Semi-finals: 1st v 4th and 2nd v 3rd. Losers play for 3rd place. A draw is settled on penalties.</p><div class="ko" id="ko"></div></section>
+<section class="card"><h2>الأدوار الإقصائية</h2><p class="sub">نصف النهائي: الأول ضد الرابع والثاني ضد الثالث. الخاسران يلعبان على المركز الثالث. التعادل يُحسم بركلات الترجيح.</p><div class="ko" id="ko"></div></section>
 </div>
 
 <div class="panel" data-panel="players" hidden>
-<section class="card"><h2>All players</h2><p class="sub" id="ptS"></p>
+<section class="card"><h2>جميع اللاعبين</h2><p class="sub" id="ptS"></p>
 <div class="filters" id="pf"></div>
 <div class="row2" style="margin-bottom:10px"><label style="max-width:200px">Sort by<select id="psort" style="font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 8px"><option value="pts">Points</option><option value="price">Price</option><option value="g">Goals</option><option value="a">Assists</option><option value="sel">Selected by</option><option value="name">Name</option></select></label>
 <label style="max-width:220px">Search<input id="pq" type="search" placeholder="Player name"></label></div>
@@ -255,8 +260,8 @@ dialog.pd::backdrop{background:rgba(5,10,25,.55)}
 </div>
 
 <div class="panel" data-panel="scoring" hidden>
-<section class="card"><h2>Scoring</h2><p class="sub">Captain earns double points · Clean sheet goes to the GK and CBs of a team that concedes 0</p><div class="rules" id="rules"></div></section>
-<section class="card"><h2>How it works</h2><div class="sub" id="how" style="margin:0"></div></section>
+<section class="card"><h2>نظام النقاط</h2><p class="sub">الكابتن يحصل على ضعف النقاط · الشباك النظيفة لحارس المرمى والمدافعين في الفريق الذي لم يستقبل أهدافاً</p><div class="rules" id="rules"></div></section>
+<section class="card"><h2>طريقة اللعب</h2><div class="sub" id="how" style="margin:0"></div></section>
 </div>
 </main>
 <footer>Champions Fantasy</footer>
@@ -273,17 +278,17 @@ const mname=m=>m.home&&m.away?`${T[m.home]?.name} v ${T[m.away]?.name}`:(m.label
 
 async function boot(){
  D=await api('/api/data');T=Object.fromEntries(D.teams.map(t=>[t.id,t]));P=Object.fromEntries(D.players.map(p=>[p.id,p]));
- document.title=`Champions Fantasy · ${D.name}`;$('#eb').textContent=D.name+' · Fantasy';
+ document.title=`Champions Fantasy · ${D.name}`;$('#eb').textContent=D.name+' · فانتازي';
  $('#hU').textContent=D.managers;$('#hB').textContent=fmt(D.arp.budget)+' ARP';
  $('#hM').textContent=Object.keys(D.results).length+' / '+D.matches.length;
  tick();fixtures();rules();players();
  await loadMe();
  show(location.hash.slice(1)||(ME?'team':'join'))}
-function tick(){const n=D.next;if(!n){$('#hDk').textContent='Season';$('#hD').textContent='Finished';return}
+function tick(){const n=D.next;if(!n){$('#hDk').textContent='الموسم';$('#hD').textContent='انتهى';return}
  const ms=Date.parse(n.deadline)-Date.now();
- if(ms<=0){$('#hD').textContent='Locked';setTimeout(()=>location.reload(),3000);return}
+ if(ms<=0){$('#hD').textContent='مغلق';setTimeout(()=>location.reload(),3000);return}
  const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
- $('#hDk').textContent=n.name+' deadline';$('#hD').textContent=d?`${d}d ${h}h ${m}m`:`${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;$('#hD').title=when(n.deadline);
+ $('#hDk').textContent='آخر موعد · '+n.name;$('#hD').textContent=d?`${d}d ${h}h ${m}m`:`${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;$('#hD').title=when(n.deadline);
  setTimeout(tick,1000)}
 
 /* ---------- squad picker (pitch + player list) ---------- */
@@ -306,12 +311,12 @@ function makePicker(root,o){ // o: {initial, available:()=>ARP, base, free, hitC
  let sel=JSON.parse(JSON.stringify(init)),view='all',sort='pts',search='',maxp='';
  const teamOpts=D.teams.map(t=>el('option',{value:t.id},t.name));
  root.replaceChildren(el('div',{class:'fp'},
-  el('div',{class:'fp-info'},el('div',{},el('small',{},'Players selected'),el('b',{class:'i-n'})),el('div',{},el('small',{},'Money remaining'),el('b',{class:'i-m'})),
-   el('div',{class:'i-tw'},el('small',{},'Transfers'),el('b',{class:'i-t'})),el('div',{class:'i-cw'},el('small',{},'Cost'),el('b',{class:'i-c'}))),
+  el('div',{class:'fp-info'},el('div',{},el('small',{},'اللاعبون المختارون'),el('b',{class:'i-n'})),el('div',{},el('small',{},'المال المتبقي'),el('b',{class:'i-m'})),
+   el('div',{class:'i-tw'},el('small',{},'الانتقالات'),el('b',{class:'i-t'})),el('div',{class:'i-cw'},el('small',{},'التكلفة'),el('b',{class:'i-c'}))),
   el('p',{class:'note',style:'margin:0 0 10px;font-size:13px;color:var(--muted)'},`${ORDER.map(k=>CAP[k]+' '+k).join(' · ')} · max ${MAX} from one team · tap an empty shirt to pick, tap a player to set captain (×2) or remove`),
   el('div',{class:'fp-grid'},
    el('div',{class:'pitch2'},el('div',{class:'ln-c'}),el('div',{class:'rows'})),
-   el('aside',{class:'fp-list'},el('h3',{},'Player selection'),
+   el('aside',{class:'fp-list'},el('h3',{},'اختيار اللاعبين'),
     el('div',{class:'fp-ctl'},
      el('label',{},'View',el('select',{class:'f-view',onchange:e=>{view=e.target.value;list(1)}},el('option',{value:'all'},'All players'),el('optgroup',{label:'By position'},ORDER.map(k=>el('option',{value:k},POSNAME[k]))),el('optgroup',{label:'By team'},teamOpts))),
      el('label',{},'Sorted by',el('select',{onchange:e=>{sort=e.target.value;list(1)}},el('option',{value:'pts'},'Total points'),el('option',{value:'price'},'Price'),el('option',{value:'name'},'Name'))),
@@ -384,9 +389,9 @@ $('#go').onclick=async()=>{$('#go').disabled=true;say('m2','Saving…',true);
 async function loadMe(){try{ME=(await api('/api/user?action=me')).user}catch(e){ME=null}drawMe();if(location.hash==='#predict')predictions()}
 function drawMe(){$('#login').classList.toggle('hide',!!ME);$('#mine').classList.toggle('hide',!ME);$('#tabJoin').hidden=!!ME;if(!ME)return;
  $('#myName').textContent=ME.name;$('#kT').textContent=ME.total;
- const lk=D.locked;$('#kLk').textContent=lk?lk.name:'Last gameweek';$('#kL').textContent=lk&&ME.per[lk.id]!=null?ME.per[lk.id]:'–';
+ const lk=D.locked;$('#kLk').textContent=lk?lk.name:'آخر جولة';$('#kL').textContent=lk&&ME.per[lk.id]!=null?ME.per[lk.id]:'–';
  $('#kV').textContent=fmt(ME.value);$('#kB').textContent=fmt(ME.bank);
- $('#myNext').textContent=ME.next?`Changes you save now count from ${ME.next.name} · deadline ${when(ME.next.deadline)}.`:'The season is over — squads are final.';
+ $('#myNext').textContent=ME.next?`التغييرات التي تحفظها الآن تُحتسب من ${ME.next.name} · آخر موعد ${when(ME.next.deadline)}`:'انتهى الموسم — الفرق نهائية.';
  const cur=[ME.squad.gk,...ME.squad.out];
  minePicker=makePicker($('#myPick'),{initial:ME.squad,base:ME.base,free:ME.freeTransfers,hitCost:ME.hitCost,
   available:()=>ME.bank+cur.reduce((s,i)=>s+(P[i]?.price||0),0),
@@ -419,7 +424,7 @@ async function leaderboard(){const t=$('#lb');if(!LB){t.replaceChildren(el('tr',
 let lbTab='fantasy';
 $$('#lbT .chip').forEach(b=>b.onclick=()=>{lbTab=b.dataset.b;$$('#lbT .chip').forEach(c=>c.classList.toggle('on',c===b));$('#lbF').classList.toggle('hide',lbTab!=='fantasy');$('#lbP').classList.toggle('hide',lbTab!=='pred');$('#lbV').classList.toggle('hide',lbTab!=='value')});
 function squadTxt(r){return r.squad?[r.squad.gk,...r.squad.out].map(i=>(P[i]?.name||i)+(i===r.squad.cap?' (C)':'')).join(' · '):'Squad is hidden until the first deadline.'}
-function valueBoard(){const t=$('#lbv'),B=LB.budget;$('#lbVs').textContent=`Everyone starts with ${fmt(B)} ARP. Value = your players' current prices + money in the bank, so it grows when players you own score and rise in price. Tap a manager to see their squad.`;
+function valueBoard(){const t=$('#lbv'),B=LB.budget;$('#lbVs').textContent=`الجميع يبدأ بـ ${fmt(B)} ARP. القيمة = أسعار لاعبيك الحالية + المال في البنك، وتزيد عندما يسجل لاعبوك وترتفع أسعارهم. اضغط على أي مشارك لرؤية فريقه.`;
  t.replaceChildren(el('tr',{},el('th',{},'#'),el('th',{},'Manager'),el('th',{class:'n'},'Squad'),el('th',{class:'n'},'Bank'),el('th',{class:'n'},'Gain'),el('th',{class:'n'},'Value')));
  const rows=[...LB.rows].sort((a,b)=>b.value-a.value||b.total-a.total||a.name.localeCompare(b.name));let rk=0,pv=null;
  if(!rows.length)t.append(el('tr',{},el('td',{colspan:6},'No managers yet.')));
@@ -433,7 +438,7 @@ function predBoard(){const t=$('#lbp');$('#lbPs').textContent=predRule();
  LB.preds.forEach(r=>t.append(el('tr',{class:ME&&ME.id===r.id?'me':''},el('td',{class:'r'},r.rank),el('td',{},r.name),el('td',{class:'n'},r.exact),el('td',{class:'n'},r.result),el('td',{class:'t'},r.pts))))}
 
 /* ---------- predictions ---------- */
-const predRule=()=>`Exact score +${D.pred.exact} · Right winner or draw +${D.pred.result} · Predictions close at kick-off.`;
+const predRule=()=>`النتيجة الصحيحة +${D.pred.exact} · الفائز أو التعادل الصحيح +${D.pred.result} · تُغلق التوقعات عند بداية المباراة.`;
 const open=m=>m.home&&m.away&&Date.parse(m.kickoff)>Date.now();
 const kicked=m=>Date.parse(m.kickoff)<=Date.now();
 const pp=(p,r)=>{if(!p||!r)return null;if(+p.h===+r.hs&&+p.a===+r.as)return D.pred.exact;return Math.sign(p.h-p.a)===Math.sign(r.hs-r.as)?D.pred.result:0};
@@ -489,7 +494,7 @@ function seasonStats(){const o={};D.players.forEach(p=>o[p.id]={mp:0,g:0,a:0,yc:
    const team=s.t||p.team;if(r&&m&&(p.pos==='GK'||p.pos==='CB')&&(team===m.home||team===m.away)&&Number(team===m.home?r.as:r.hs)===0)x.cs++})}
  return o}
 function players(){SP=SP||seasonStats();
- $('#ptS').textContent=`Prices rise ${fmt(D.arp.step)} for every ${D.arp.every} points a player earns (and drop the same way, minimum ${fmt(D.arp.floor)}). Prices update once each gameweek is finished. “Selected” = share of managers who have him in their squad.`;
+ $('#ptS').textContent=`يرتفع السعر ${fmt(D.arp.step)} لكل ${D.arp.every} نقاط يحصل عليها اللاعب (وينخفض بنفس الطريقة، بحد أدنى ${fmt(D.arp.floor)}). تتغير الأسعار بعد انتهاء كل جولة. «Sel.» = نسبة المشاركين الذين اختاروه في فرقهم.`;
  const f=$('#pf');f.replaceChildren();[['all','All'],...ORDER.map(k=>[k,k]),...D.teams.map(t=>[t.id,t.name])].forEach(([k,l])=>f.append(el('button',{class:'chip'+(k===pf?' on':''),onclick:()=>{pf=k;players()}},l)));
  const srt=$('#psort').value,q=$('#pq').value.trim().toLowerCase();
  const val=p=>srt==='g'||srt==='a'?SP[p.id][srt]:p[srt];
@@ -513,7 +518,7 @@ function standings(){const Q=D.rules.qualify||4,row={};D.teams.forEach(t=>row[t.
   if(r.hs>r.as){h.w++;a.l++;h.pts+=3;h.form.push('W');a.form.push('L')}else if(r.hs<r.as){a.w++;h.l++;a.pts+=3;a.form.push('W');h.form.push('L')}else{h.d++;a.d++;h.pts++;a.pts++;h.form.push('D');a.form.push('D')}});
  const rows=Object.values(row).sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||T[x.id].name.localeCompare(T[y.id].name));
  const n=D.teams.length-1;
- $('#stS').textContent=`Everyone plays everyone once (${n} matches each). Win 3 · Draw 1 · Loss 0. Ranked by points, then goal difference, then goals scored. Top ${Q} go through to the semi-finals.`;
+ $('#stS').textContent=`كل فريق يلعب ضد الجميع مرة واحدة (${n} مباريات لكل فريق). الفوز 3 · التعادل 1 · الخسارة 0. الترتيب حسب النقاط ثم فارق الأهداف ثم الأهداف المسجلة. أول ${Q} فرق تتأهل إلى نصف النهائي.`;
  const t=$('#st'),H=(x,c,ti)=>el('th',{class:c===undefined?'n':c,title:ti||''},x);
  t.replaceChildren(el('tr',{},H('#'),H('Team',''),H('P','n','Played'),H('W','n','Won'),H('D','n','Drawn'),H('L','n','Lost'),H('GF','n','Goals for'),H('GA','n','Goals against'),H('GD','n','Goal difference'),H('Pts'),H('Form','')));
  rows.forEach((r,i)=>{const gd=r.gf-r.ga;
