@@ -101,6 +101,7 @@ th.n,td.n{text-align:right}
 .slot .x{float:right;margin-left:6px;color:var(--muted);cursor:pointer;font-size:14px}
 .rd{font-family:var(--f-display);font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:14px 8px 4px!important;border-bottom:1px solid var(--line)!important}
 .scorers{font-size:12px;color:var(--muted)}
+.pin{width:52px;text-align:center;font-family:var(--f-display);font-size:18px;padding:6px}
 .pos{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;background:var(--sunk);color:var(--muted);margin-left:4px}
 </style></head><body>
 <header class="hero"><div class="wrap">
@@ -117,6 +118,7 @@ th.n,td.n{text-align:right}
 <nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-tab="team" id="tabTeam">My team</button>
   <button class="tab" role="tab" data-tab="join" id="tabJoin">Join</button>
+  <button class="tab" role="tab" data-tab="predict">Predictions</button>
   <button class="tab" role="tab" data-tab="table">Leaderboard</button>
   <button class="tab" role="tab" data-tab="fixtures">Fixtures</button>
   <button class="tab" role="tab" data-tab="players">Players</button>
@@ -158,7 +160,21 @@ th.n,td.n{text-align:right}
 </div>
 
 <div class="panel" data-panel="table" hidden>
-<section class="card"><h2>Leaderboard</h2><p class="sub">Tap a manager to see their squad for the latest locked gameweek.</p><div class="tablewrap"><table class="lb" id="lb"></table></div></section>
+<div class="filters" id="lbT" style="margin:0"><button class="chip on" data-b="fantasy">Fantasy</button><button class="chip" data-b="pred">Predictions</button></div>
+<section class="card" id="lbF"><h2>Fantasy leaderboard</h2><p class="sub">Tap a manager to see their squad for the latest locked gameweek.</p><div class="tablewrap"><table class="lb" id="lb"></table></div></section>
+<section class="card hide" id="lbP"><h2>Predictions leaderboard</h2><p class="sub" id="lbPs"></p><div class="tablewrap"><table class="lb" id="lbp"></table></div></section>
+</div>
+
+<div class="panel" data-panel="predict" hidden>
+<section class="card hide" id="prLogin"><h2>Match predictions</h2><p class="sub" id="prRule1"></p><p style="margin:0"><a href="#team">Log in</a> or <a href="#join">join the league</a> to predict scores.</p></section>
+<section class="card hide" id="prMine"><h2>Your predictions</h2><p class="sub" id="prRule2"></p>
+<div class="kv"><div><small>Prediction points</small><b id="prP"></b></div><div><small>Exact scores</small><b id="prE"></b></div><div><small>Right winner / draw</small><b id="prR"></b></div></div>
+<div class="tablewrap"><table id="prOpen"></table></div>
+<div class="msg" id="m5"></div><button class="btn" id="prSave">Save predictions</button>
+<h2 style="margin-top:22px">Played &amp; closed</h2><div class="tablewrap"><table id="prPast"></table></div></section>
+<section class="card"><h2>Everyone's predictions</h2><p class="sub">Picks are shown once a match kicks off.</p>
+<label style="max-width:360px">Match<select id="prSel" style="font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px"></select></label>
+<div class="tablewrap" style="margin-top:10px"><table id="prAll"></table></div></section>
 </div>
 
 <div class="panel" data-panel="fixtures" hidden>
@@ -261,7 +277,7 @@ $('#go').onclick=async()=>{$('#go').disabled=true;say('m2','Saving…',true);
  catch(e){say('m2',e.message);$('#go').disabled=!joinPicker.valid()}};
 
 /* ---------- my team ---------- */
-async function loadMe(){try{ME=(await api('/api/user?action=me')).user}catch(e){ME=null}drawMe()}
+async function loadMe(){try{ME=(await api('/api/user?action=me')).user}catch(e){ME=null}drawMe();if(location.hash==='#predict')predictions()}
 function drawMe(){$('#login').classList.toggle('hide',!!ME);$('#mine').classList.toggle('hide',!ME);$('#tabJoin').hidden=!!ME;if(!ME)return;
  $('#myName').textContent=ME.name;$('#kT').textContent=ME.total;
  const lk=D.locked;$('#kLk').textContent=lk?lk.name:'Last gameweek';$('#kL').textContent=lk&&ME.per[lk.id]!=null?ME.per[lk.id]:'–';
@@ -293,7 +309,54 @@ async function leaderboard(){const t=$('#lb');if(!LB){t.replaceChildren(el('tr',
  LB.rows.forEach(r=>{const tr=el('tr',{class:'row'+(ME&&ME.id===r.id?' me':'')},el('td',{class:'r'},r.rank),el('td',{},r.name),el('td',{class:'n'},r.last??'–'),el('td',{class:'n scorers'},fmt(r.value)),el('td',{class:'t'},r.total));
   let open=null;tr.onclick=()=>{if(open){open.remove();open=null;return}
    const txt=r.squad?[r.squad.gk,...r.squad.out].map(i=>(P[i]?.name||i)+(i===r.squad.cap?' (C)':'')).join(' · '):'Squad is hidden until the first deadline.';
-   open=el('tr',{},el('td',{}),el('td',{colspan:4,class:'sq'},txt));tr.after(open)};t.append(tr)})}
+   open=el('tr',{},el('td',{}),el('td',{colspan:4,class:'sq'},txt));tr.after(open)};t.append(tr)});
+ predBoard()}
+
+let lbTab='fantasy';
+$$('#lbT .chip').forEach(b=>b.onclick=()=>{lbTab=b.dataset.b;$$('#lbT .chip').forEach(c=>c.classList.toggle('on',c===b));$('#lbF').classList.toggle('hide',lbTab!=='fantasy');$('#lbP').classList.toggle('hide',lbTab!=='pred')});
+function predBoard(){const t=$('#lbp');$('#lbPs').textContent=predRule();
+ t.replaceChildren(el('tr',{},el('th',{},'#'),el('th',{},'Name'),el('th',{class:'n'},'Exact'),el('th',{class:'n'},'Winner'),el('th',{class:'n'},'Points')));
+ if(!LB.preds.length)t.append(el('tr',{},el('td',{colspan:5},'No predictions yet.')));
+ LB.preds.forEach(r=>t.append(el('tr',{class:ME&&ME.id===r.id?'me':''},el('td',{class:'r'},r.rank),el('td',{},r.name),el('td',{class:'n'},r.exact),el('td',{class:'n'},r.result),el('td',{class:'t'},r.pts))))}
+
+/* ---------- predictions ---------- */
+const predRule=()=>`Exact score +${D.pred.exact} · Right winner or draw +${D.pred.result} · Predictions close at kick-off.`;
+const open=m=>m.home&&m.away&&Date.parse(m.kickoff)>Date.now();
+const kicked=m=>Date.parse(m.kickoff)<=Date.now();
+const pp=(p,r)=>{if(!p||!r)return null;if(+p.h===+r.hs&&+p.a===+r.as)return D.pred.exact;return Math.sign(p.h-p.a)===Math.sign(r.hs-r.as)?D.pred.result:0};
+async function predictions(){$('#prRule1').textContent=$('#prRule2').textContent=predRule();
+ $('#prLogin').classList.toggle('hide',!!ME);$('#prMine').classList.toggle('hide',!ME);
+ if(ME){$('#prP').textContent=ME.pred.pts;$('#prE').textContent=ME.pred.exact;$('#prR').textContent=ME.pred.result;
+  const t=$('#prOpen');t.replaceChildren(el('tr',{},el('th',{},'Kick-off'),el('th',{},'Home'),el('th',{class:'n'},'Score'),el('th',{},'Away')));
+  const ms=D.matches.filter(open);
+  if(!ms.length)t.append(el('tr',{},el('td',{colspan:4},'No open matches right now.')));
+  ms.forEach(m=>{const p=ME.preds[m.id];
+   t.append(el('tr',{'data-m':m.id},el('td',{class:'scorers',style:'white-space:nowrap'},when(m.kickoff)),el('td',{style:'text-align:right'},T[m.home].name),
+    el('td',{class:'n',style:'white-space:nowrap;text-align:center'},el('input',{class:'pin',type:'number',min:0,max:50,inputmode:'numeric',value:p?p.h:'','aria-label':T[m.home].name+' goals'}),' – ',el('input',{class:'pin',type:'number',min:0,max:50,inputmode:'numeric',value:p?p.a:'','aria-label':T[m.away].name+' goals'})),
+    el('td',{},T[m.away].name)))});
+  $('#prSave').hidden=!ms.length;
+  const pt=$('#prPast');pt.replaceChildren(el('tr',{},el('th',{},'Match'),el('th',{class:'n'},'Your pick'),el('th',{class:'n'},'Result'),el('th',{class:'n'},'Points')));
+  const past=D.matches.filter(m=>ME.preds[m.id]&&!open(m));
+  if(!past.length)pt.append(el('tr',{},el('td',{colspan:4},'Nothing yet.')));
+  past.forEach(m=>{const p=ME.preds[m.id],r=D.results[m.id],v=pp(p,r);
+   pt.append(el('tr',{},el('td',{},mname(m)),el('td',{class:'n'},`${p.h}–${p.a}`),el('td',{class:'n'},r?`${r.hs}–${r.as}`:'—'),el('td',{class:'n'},el('b',{},v==null?'–':'+'+v))))})}
+ // everyone's picks
+ if(!LB){try{LB=await api('/api/leaderboard')}catch(e){return}}
+ const sel=$('#prSel'),cur=sel.value,ms=D.matches.filter(m=>kicked(m)&&LB.picks[m.id]).reverse();
+ sel.replaceChildren(...ms.map(m=>el('option',{value:m.id},`${when(m.kickoff)} · ${mname(m)}`)));
+ if(!ms.length){sel.replaceChildren(el('option',{},'No matches have kicked off yet'));$('#prAll').replaceChildren();return}
+ if(ms.some(m=>m.id===cur))sel.value=cur;everyone()}
+function everyone(){const mid=$('#prSel').value,t=$('#prAll'),r=D.results[mid];
+ t.replaceChildren(el('tr',{},el('th',{},'Name'),el('th',{class:'n'},'Prediction'),el('th',{class:'n'},r?`Points (result ${r.hs}–${r.as})`:'Points')));
+ (LB.picks[mid]||[]).forEach(x=>t.append(el('tr',{},el('td',{},x.name),el('td',{class:'n'},`${x.h}–${x.a}`),el('td',{class:'n'},el('b',{},x.pts==null?'–':'+'+x.pts)))))}
+$('#prSel').onchange=everyone;
+$('#prSave').onclick=async()=>{const preds={};let bad=false;
+ $$('#prOpen tr[data-m]').forEach(tr=>{const[h,a]=[...tr.querySelectorAll('input')].map(i=>i.value);
+  if(h===''&&a==='')return;if(h===''||a===''){bad=true;return}preds[tr.dataset.m]={h:+h,a:+a}});
+ if(bad)return say('m5','Fill in both scores for each match you predict.');
+ $('#prSave').disabled=true;say('m5','Saving…',true);
+ try{const r=await api('/api/user?action=predict',{preds});ME=r.user;LB=null;await predictions();say('m5',r.changed?'Predictions saved ✓':'No changes.',true)}
+ catch(e){say('m5',e.message)}finally{$('#prSave').disabled=false}};
 
 /* ---------- fixtures / players / rules ---------- */
 function fixtures(){const t=$('#fx');t.replaceChildren();
@@ -316,15 +379,16 @@ function rules(){const n={play:'Played',goal:'Goal',gkGoal:'GK goal',assist:'Ass
   `Pick ${ORDER.map(k=>D.squad[k]+' '+k).join(', ')} with no more than ${r.maxPerTeam} players from the same team, inside a budget of ${fmt(a.budget)} ARP. Your captain scores double.`,
   `Each gameweek has a deadline. Your squad at the deadline is the one that scores for that gameweek's matches. Changes made after a deadline count from the next gameweek.`,
   `Transfers: ${r.freeTransfers} free per gameweek, each extra one costs ${r.hitCost} points. Before your first deadline transfers are unlimited. Changing captain is always free.`,
+  `Match predictions: predict the score of every match before kick-off. Exact score earns ${D.pred.exact} points, the right winner or a draw earns ${D.pred.result}. Predictions have their own leaderboard.`,
   `Prices: every player starts at ${fmt(a.start)} ARP and moves ${fmt(a.perPoint)} ARP per point (minimum ${fmt(a.floor)}). You sell and buy at the current price, so picking players before they rise grows your team value.`
  ].map(t=>el('p',{},t)))}
 
 /* ---------- tabs ---------- */
-const TABS=['team','join','table','fixtures','players','scoring'];
+const TABS=['team','join','predict','table','fixtures','players','scoring'];
 function show(n){if(!TABS.includes(n))n=ME?'team':'join';if(n==='join'&&ME)n='team';
  $$('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==n);
  $$('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===n)));
- if(n==='table')leaderboard()}
+ if(n==='table')leaderboard();if(n==='predict')predictions()}
 $$('.tab').forEach(t=>t.addEventListener('click',()=>{location.hash=t.dataset.tab}));
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 boot().catch(e=>{document.querySelector('main').prepend(el('div',{class:'card msg bad'},'Could not load the game: '+e.message))});

@@ -40,6 +40,7 @@ function normalize(g) {
   g.pts = { play: 1, goal: 4, gkGoal: 6, assist: 3, mvp: 3, cs: 4, og: -2, yc: -1, rc: -3, ...(g.pts || {}) };
   g.arp = { start: 5000, perPoint: 200, floor: 3000, budget: 30000, ...(g.arp || {}) };
   g.rules = { freeTransfers: 1, hitCost: 4, maxPerTeam: 2, ...(g.rules || {}) };
+  g.pred = { exact: 3, result: 1, ...(g.pred || {}) };
   g.squad = SQUAD;
   g.rounds.sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline));
   g.matches.sort((a, b) => (Date.parse(a.kickoff) || 9e15) - (Date.parse(b.kickoff) || 9e15));
@@ -141,6 +142,27 @@ async function allUsers() {
 const getUser = async id => parse(await redis(['GET', 'user:' + id]));
 const putUser = u => redis(['SET', 'user:' + u.id, JSON.stringify(u)]);
 
+/* ---------------- Match predictions ---------------- */
+// u.preds = { [matchId]: { h, a, at } }. Exact score -> pred.exact, right winner/draw -> pred.result.
+const sgn = n => (n > 0 ? 1 : n < 0 ? -1 : 0);
+function predPoints(G, p, r) {
+  if (!p || !r) return null;
+  if (+p.h === +r.hs && +p.a === +r.as) return G.pred.exact;
+  return sgn(p.h - p.a) === sgn(r.hs - r.as) ? G.pred.result : 0;
+}
+function predScore(G, u) {
+  let pts = 0, exact = 0, result = 0, made = 0;
+  for (const [mid, p] of Object.entries(u.preds || {})) {
+    made++;
+    const r = G.results[mid]; if (!r) continue;
+    if (+p.h === +r.hs && +p.a === +r.as) { exact++; pts += G.pred.exact; }
+    else if (sgn(p.h - p.a) === sgn(r.hs - r.as)) { result++; pts += G.pred.result; }
+  }
+  return { pts, exact, result, made };
+}
+const started = (m, now = Date.now()) => !!m && Number.isFinite(Date.parse(m.kickoff)) && Date.parse(m.kickoff) <= now;
+const openForPred = (m, now = Date.now()) => !!m && m.home && m.away && Number.isFinite(Date.parse(m.kickoff)) && Date.parse(m.kickoff) > now;
+
 /* ---------------- Passwords & sessions ---------------- */
 function hashPw(pw) { const salt = crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(String(pw), salt, 32).toString('hex'); }
 function checkPw(pw, stored) {
@@ -185,6 +207,6 @@ async function rateLimit(req, bucket, max = 10, secs = 900) {
 module.exports = {
   redis, parse, body, hasDb, SQUAD,
   getGame, saveGame, engine, roundState,
-  squadIds, history, latest, squadAt, validateSquad, userScore, bankOf, allUsers, getUser, putUser,
+  squadIds, history, latest, squadAt, validateSquad, userScore, bankOf, predPoints, predScore, started, openForPred, allUsers, getUser, putUser,
   hashPw, checkPw, safeEq, makeToken, isAdmin, userCookie, clearUserCookie, sessionUserId, rateLimit,
 };

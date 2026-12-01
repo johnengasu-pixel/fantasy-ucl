@@ -5,7 +5,7 @@ FPL-style fantasy game. Static pages in `public/` plus a few serverless function
 ## What's inside
 | Path | What it does |
 |---|---|
-| `public/index.html` | Public site: Join, My team (transfers), Leaderboard, Fixtures, Players, Rules |
+| `public/index.html` | Public site: Join, My team (transfers), Predictions, Leaderboard (Fantasy + Predictions), Fixtures, Players, Rules |
 | `public/admin.html` | Admin panel at `/admin` |
 | `api/data.js` | Game data with live points and prices |
 | `api/register.js` | New manager sign-up (with password) |
@@ -40,6 +40,11 @@ FPL-style fantasy game. Static pages in `public/` plus a few serverless function
 - Transfers: unlimited before your first deadline, then N free per gameweek (default 1), −4 points for each extra. Captain changes are free.
 - Prices: start + points × per-point (minimum floor), or the admin's override. Managers sell and buy at the current price; the bank holds the leftover money.
 - Clean sheet goes to the GK and CBs of a team that concedes 0.
+
+## Match predictions
+- Logged-in managers predict the score of any match whose teams are set, until kick-off.
+- Exact score +3, right winner or draw +1 (change both in Admin → Settings). Points come from the score entered in Admin → Results.
+- Separate Predictions leaderboard (Leaderboard tab → Predictions). Everyone's picks for a match are shown once it kicks off.
 
 ## Data in Redis
 `game` (all game data as one JSON) · `user:<id>` · `users` (set of ids) · `email:<email>` / `phone:<phone>` (uniqueness).

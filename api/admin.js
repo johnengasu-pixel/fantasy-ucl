@@ -93,6 +93,7 @@ const sections = {
     if (v.name != null) { G.name = str(v.name, 80); need(G.name, 'League name required.'); }
     for (const k of Object.keys(G.pts)) if (v.pts && k in v.pts) G.pts[k] = int(v.pts[k], G.pts[k]);
     for (const k of Object.keys(G.arp)) if (v.arp && k in v.arp) G.arp[k] = int(v.arp[k], G.arp[k]);
+    for (const k of Object.keys(G.pred)) if (v.pred && k in v.pred) G.pred[k] = Math.max(0, int(v.pred[k], G.pred[k]));
     for (const k of Object.keys(G.rules)) if (v.rules && k in v.rules) G.rules[k] = Math.max(0, int(v.rules[k], G.rules[k]));
     need(G.arp.budget > 0 && G.arp.floor >= 0, 'Bad money settings.');
     need(G.rules.maxPerTeam >= 1, 'Max players per team must be at least 1.');
@@ -130,7 +131,7 @@ module.exports = async (req, res) => {
       const G = await L.getGame(), E = L.engine(G);
       const users = (await L.allUsers()).map(u => {
         const { total } = L.userScore(G, E, u), cur = L.latest(u);
-        return { id: u.id, name: u.name, email: u.email, phone: u.phone, at: u.at, hasPw: !!u.pw, total, bank: L.bankOf(G, E, u), gk: cur.gk, out: cur.out, cap: cur.cap };
+        return { id: u.id, name: u.name, email: u.email, phone: u.phone, at: u.at, hasPw: !!u.pw, total, predPts: L.predScore(G, u).pts, bank: L.bankOf(G, E, u), gk: cur.gk, out: cur.out, cap: cur.cap };
       }).sort((a, b) => b.total - a.total || String(b.at).localeCompare(String(a.at)));
       return res.json({ users });
     }

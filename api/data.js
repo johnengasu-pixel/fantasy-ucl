@@ -7,7 +7,7 @@ function publicGame(G, E) {
     name: G.name, teams: G.teams,
     players: G.players.map(p => ({ id: p.id, name: p.name, team: p.team, pos: p.pos, pts: E.total[p.id] || 0, price: E.price(p.id) })),
     matches: G.matches, rounds: G.rounds, results: G.results, stats: G.stats, mp: E.mp,
-    pts: G.pts, arp: G.arp, rules: G.rules, squad: G.squad,
+    pts: G.pts, arp: G.arp, rules: G.rules, pred: G.pred, squad: G.squad,
     next: next && { id: next.id, name: next.name, deadline: next.deadline },
     locked: locked && { id: locked.id, name: locked.name },
     now: new Date().toISOString(),

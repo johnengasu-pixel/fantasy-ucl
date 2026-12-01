@@ -103,6 +103,7 @@ tr.played td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
  <h2>League</h2><div class="grid"><label>League name<input id="sName"></label></div>
  <h2 style="margin-top:18px">Points</h2><div class="grid" id="sPts"></div>
  <h2 style="margin-top:18px">Money (ARP)</h2><div class="grid" id="sArp"></div>
+ <h2 style="margin-top:18px">Match predictions</h2><div class="grid" id="sPred"></div>
  <h2 style="margin-top:18px">Transfers</h2><div class="grid" id="sRules"></div>
  <p class="mut">Before the first gameweek deadline (and for a manager's first gameweek) transfers are unlimited and free, like FPL.</p>
  <div class="err" id="sE"></div><button id="sS">Save settings</button>
@@ -216,9 +217,9 @@ $('#plS').onclick=()=>run($('#plS'),$('#plE'),()=>api('save',{section:'players',
 const nm=id=>P[id]?.name||id;
 async function loadUsers(){try{U=(await api('users')).users;drawUsers()}catch(e){toast(e.message,true)}}
 function drawUsers(){const q=$('#uQ').value.trim().toLowerCase();$('#cnt').textContent=`Managers (${U.length})`;const t=$('#ut');
- t.replaceChildren(el('tr',{},el('th',{},'#'),el('th',{},'Name'),el('th',{class:'n'},'Points'),el('th',{},'Email'),el('th',{},'Phone'),el('th',{},'Current squad'),el('th',{},'Joined'),el('th',{})));
+ t.replaceChildren(el('tr',{},el('th',{},'#'),el('th',{},'Name'),el('th',{class:'n'},'Fantasy'),el('th',{class:'n'},'Predict'),el('th',{},'Email'),el('th',{},'Phone'),el('th',{},'Current squad'),el('th',{},'Joined'),el('th',{})));
  U.forEach((u,i)=>{if(q&&![u.name,u.email,u.phone].join(' ').toLowerCase().includes(q))return;
-  t.append(el('tr',{},el('td',{class:'mut'},i+1),el('td',{},u.name,u.hasPw?'':el('div',{class:'mut',style:'color:var(--bad)'},'no password')),el('td',{class:'n'},el('b',{},u.total)),el('td',{},u.email),el('td',{},u.phone),
+  t.append(el('tr',{},el('td',{class:'mut'},i+1),el('td',{},u.name,u.hasPw?'':el('div',{class:'mut',style:'color:var(--bad)'},'no password')),el('td',{class:'n'},el('b',{},u.total)),el('td',{class:'n'},u.predPts),el('td',{},u.email),el('td',{},u.phone),
    el('td',{style:'font-size:12px;max-width:320px'},[u.gk,...u.out].map(id=>nm(id)+(id===u.cap?' (C)':'')).join(', ')),
    el('td',{class:'mut'},new Date(u.at).toLocaleDateString('en-GB')),
    el('td',{style:'white-space:nowrap'},el('button',{class:'g s',onclick:async()=>{if(!confirm(`Create a new login code for ${u.name}? Their old password will stop working.`))return;try{const{code}=await api('resetpw',{id:u.id});u.hasPw=true;drawUsers();prompt(`Login code for ${u.name} (${u.email}) — send it to them:`,code)}catch(e){toast(e.message,true)}}},'Login code'),' ',
@@ -226,16 +227,16 @@ function drawUsers(){const q=$('#uQ').value.trim().toLowerCase();$('#cnt').textC
 $('#uQ').oninput=drawUsers;
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(G&&h!==tab&&TABS.some(([k])=>k===h))show(h)});
 $('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';
- const rows=[['date','name','email','phone','points','gk','outfield','captain'],...U.map(u=>[u.at,u.name,u.email,u.phone,u.total,nm(u.gk),u.out.map(nm).join('; '),nm(u.cap)])];
+ const rows=[['date','name','email','phone','fantasy points','prediction points','gk','outfield','captain'],...U.map(u=>[u.at,u.name,u.email,u.phone,u.total,u.predPts,nm(u.gk),u.out.map(nm).join('; '),nm(u.cap)])];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='managers.csv';a.click()};
 
 /* ---------- settings ---------- */
 const LBL={play:'Played',goal:'Goal (outfield)',gkGoal:'Goal (GK)',assist:'Assist',mvp:'MVP',cs:'Clean sheet (GK & CB)',og:'Own goal',yc:'Yellow card',rc:'Red card',
- start:'Starting price',perPoint:'Price change per point',floor:'Minimum price',budget:'Manager budget',freeTransfers:'Free transfers per gameweek',hitCost:'Points cost per extra transfer',maxPerTeam:'Max players from one team'};
+ start:'Starting price',perPoint:'Price change per point',floor:'Minimum price',budget:'Manager budget',exact:'Exact score',result:'Right winner or draw',freeTransfers:'Free transfers per gameweek',hitCost:'Points cost per extra transfer',maxPerTeam:'Max players from one team'};
 function drawSettings(){$('#sName').value=G.name;
- [['sPts',G.pts],['sArp',G.arp],['sRules',G.rules]].forEach(([id,o])=>{$('#'+id).replaceChildren(...Object.entries(o).map(([k,v])=>el('label',{},LBL[k]||k,el('input',{type:'number',value:v,'data-k':k}))))})}
+ [['sPts',G.pts],['sArp',G.arp],['sPred',G.pred],['sRules',G.rules]].forEach(([id,o])=>{$('#'+id).replaceChildren(...Object.entries(o).map(([k,v])=>el('label',{},LBL[k]||k,el('input',{type:'number',value:v,'data-k':k}))))})}
 const grab=id=>Object.fromEntries($$('#'+id+' input').map(i=>[i.dataset.k,i.value]));
-$('#sS').onclick=()=>run($('#sS'),$('#sE'),()=>api('save',{section:'settings',value:{name:$('#sName').value,pts:grab('sPts'),arp:grab('sArp'),rules:grab('sRules')}}),'Settings saved');
+$('#sS').onclick=()=>run($('#sS'),$('#sE'),()=>api('save',{section:'settings',value:{name:$('#sName').value,pts:grab('sPts'),arp:grab('sArp'),pred:grab('sPred'),rules:grab('sRules')}}),'Settings saved');
 $('#reset').onclick=async()=>{const c=prompt('This replaces ALL game data with the original file. Type RESET to confirm.');if(c!=='RESET')return;try{await api('reset-game',{confirm:c});await reload('Game data reset')}catch(e){toast(e.message,true)}};
 
 /* ---------- auth ---------- */

@@ -20,6 +20,7 @@ function meView(G, E, u, now = Date.now()) {
     base: t.base && { gk: t.base.gk, out: t.base.out, cap: t.base.cap },
     freeTransfers: t.free, hitCost: t.cost, pendingTransfers: pending,
     next: next && { id: next.id, name: next.name, deadline: next.deadline },
+    preds: u.preds || {}, pred: L.predScore(G, u),
   };
 }
 
@@ -73,6 +74,28 @@ module.exports = async (req, res) => {
       u.squads = h; u.bank = bank; delete u.gk; delete u.out; delete u.cap;
       await L.putUser(u);
       return res.json({ ok: true, user: meView(G, E, u, now) });
+    }
+
+    if (action === 'predict' && req.method === 'POST') {
+      // body: { preds: { [matchId]: {h, a} | null } } — only matches that haven't kicked off can change
+      const b = L.body(req), inp = b.preds && typeof b.preds === 'object' ? b.preds : {};
+      const M = Object.fromEntries(G.matches.map(m => [m.id, m])), preds = { ...(u.preds || {}) };
+      let changed = 0;
+      for (const [mid, p] of Object.entries(inp)) {
+        const m = M[mid];
+        if (!m) return res.status(400).json({ error: 'Unknown match.' });
+        const old = preds[mid];
+        const same = p && old ? +p.h === +old.h && +p.a === +old.a : !p && !old;
+        if (same) continue;
+        if (!L.openForPred(m, now)) return res.status(400).json({ error: 'Predictions are closed for a match that already kicked off.' });
+        if (p == null) { delete preds[mid]; changed++; continue; }
+        const blank = v => v === '' || v == null;
+        const h = blank(p.h) ? NaN : Number(p.h), a = blank(p.a) ? NaN : Number(p.a);
+        if (!Number.isInteger(h) || !Number.isInteger(a) || h < 0 || a < 0 || h > 50 || a > 50) return res.status(400).json({ error: 'Enter a score for both teams (whole numbers).' });
+        preds[mid] = { h, a, at: new Date(now).toISOString() }; changed++;
+      }
+      u.preds = preds; await L.putUser(u);
+      return res.json({ ok: true, changed, user: meView(G, E, u, now) });
     }
 
     if (action === 'password' && req.method === 'POST') {
